@@ -56,7 +56,7 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn('("index.html", "styles.css", "favicon.svg")', build)
         self.assertIn('copytree("src"', build)
         self.assertIn('copytree("ai", site / "ai")', build)
-        self.assertIn('markdown_file.with_suffix(".txt")', build)
+        self.assertNotIn('with_suffix(".txt")', build)
         self.assertNotIn('copytree("docs"', build)
 
     def test_schema_controls_replace_manual_range_entry(self):
@@ -68,6 +68,7 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn('id="prompt-return"', HTML)
         self.assertIn('id="prompt-copy-close"', HTML)
         self.assertIn('id="bootstrap-prompt-button"', HTML)
+        self.assertIn('id="direct-prompt-button"', HTML)
         self.assertIn('id="full-prompt-button"', HTML)
         self.assertIn('id="prompt-campaign-select"', HTML)
         self.assertIn('id="macrodroid-test-button"', HTML)

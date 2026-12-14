@@ -11,7 +11,7 @@ GitHub Pages向けの静的アプリ。Google SheetsをBYOD (Bring Your Own Data
 5. ホームは期限超過、今日、7日以内、それ以降、日程未定のタスクをJSTで分類する。依存タスクの未完了、循環、存在しないIDは区別して示す。ナビゲーションはホーム・攻略・予定・着金・決済・設定。
 6. タスク選択で関連キャンペーン情報を表示する。ABSA'n Promptには選択キャンペーンのTasksとRewardsを含め、プレビューで範囲を確認できる。Linkは`open-campaign`、`open-task`、`open-home`を読み取り専用で処理する。GHPからの書込や本番ブックの移行は行わない。
 7. MacroDroidの実験ボタンでlocalhostへのfetchと画面遷移方式を比較できる。ユーザーの再試行でfetch起動成功が報告されたため、今後はfetchを採用候補とする。`no-cors`応答は起動完了を示さないため、MacroDroid実行履歴で確認する。M3着手前の状態は[`docs/M2_CHECKPOINT.md`](docs/M2_CHECKPOINT.md)を参照。
-8. M3.0ではホームからBootstrap Promptを生成でき、必要な機能スキルを[公開索引](ai/index.md)から取得するPoCを行う。従来のキャンペーン全文Promptも比較用に維持する。自動検証結果と未実施のモデル別検証は[検証記録](docs/M3_VALIDATION.md)を参照。
+8. M3.0ではA:全文Prompt、B:索引URLのみBootstrap、C:スキルURL直接列挙Bootstrapを比較する。B/Cは必要な本文だけAI側で取得する。検証結果と未実施のモデル別確認は[検証記録](docs/M3_VALIDATION.md)を参照。
 
 ## Checks
 

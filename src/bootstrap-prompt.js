@@ -2,11 +2,21 @@ export const APP_IDENTIFIER = 'poippi';
 export const APP_VERSION = 'M3.0 Dynamic Agent Skills PoC';
 export const SKILLS_INDEX_URL = 'https://lz80b.github.io/poippi/ai/index.md';
 
+export const SKILL_RESOURCES = [
+  ['Campaign', 'Campaign status, recorded conditions, progress, and next actions.', 'https://lz80b.github.io/poippi/ai/skills/campaign/SKILL.md'],
+  ['Task', 'JST task schedules, dependencies, blockers, and task anomalies.', 'https://lz80b.github.io/poippi/ai/skills/task/SKILL.md'],
+  ['Reward', 'Expected rewards, receipt timing, reconciliation, and unit handling.', 'https://lz80b.github.io/poippi/ai/skills/reward/SKILL.md'],
+  ['Payment', 'Payment methods and recorded charge routes.', 'https://lz80b.github.io/poippi/ai/skills/payment/SKILL.md'],
+  ['Writer', 'Human-reviewed change proposals and source-of-truth rules.', 'https://lz80b.github.io/poippi/ai/skills/writer/SKILL.md'],
+  ['Common schema', 'The current six-tab workbook schema.', 'https://lz80b.github.io/poippi/ai/schema.md'],
+  ["ABSA'n Link", 'Read-only screen navigation protocol.', 'https://lz80b.github.io/poippi/ai/protocol/absa-link.md'],
+];
+
 function clean(value) {
   return String(value ?? '').trim();
 }
 
-export function buildBootstrapPrompt({ spreadsheetId = '', invocationContext = {} } = {}) {
+export function buildBootstrapPrompt({ spreadsheetId = '', invocationContext = {}, urlMode = 'index' } = {}) {
   const id = clean(spreadsheetId);
   const spreadsheetReference = id
     ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/edit`
@@ -16,6 +26,11 @@ export function buildBootstrapPrompt({ spreadsheetId = '', invocationContext = {
     .filter(([, value]) => value));
   const contextJson = JSON.stringify(context, null, 2)
     .replaceAll('```', '\\u0060\\u0060\\u0060');
+  const directResources = urlMode === 'direct'
+    ? `\n\nDirect resource list (retrieve only the files needed for the user's request):\n${SKILL_RESOURCES
+      .map(([name, description, url]) => `${name} — ${description}\nURL: ${url}`)
+      .join('\n\n')}`
+    : '';
 
   return `# ${APP_IDENTIFIER} Bootstrap Prompt (${APP_VERSION})
 
@@ -25,7 +40,9 @@ export function buildBootstrapPrompt({ spreadsheetId = '', invocationContext = {
 
 スキル索引: ${SKILLS_INDEX_URL}
 
-質問に必要な場合だけ索引を取得し、該当するSKILL.mdとそこから参照されるreferencesを読み込んでください。Markdown取得に失敗したら、同じURLの拡張子を\`.txt\`へ置き換えたGHPミラーを試してください。複数領域の質問では複数スキルを組み合わせ、対話途中の話題変更にも合わせてください。同一スレッドですでに取得したスキルは利用可能なら再利用してください。Markdownとテキストの両方で取得できない場合はその事実を伝え、読んだふりをしないでください。
+${directResources}
+
+利用者の現在の要求に必要なスキルだけを、そのURLから取得してください。全スキルを一括取得しないでください。複数領域の質問では必要な複数スキルを組み合わせ、対話途中で話題が変わったら必要なスキルを追加取得してください。同一スレッド内で取得済みの本文は再利用できます。索引やスキル本文を取得できない場合は、その取得失敗を明確に伝え、取得したふりをしないでください。
 
 ## BYOD source
 

@@ -5,9 +5,11 @@ Updated: 2026-12-15 (JST)
 ## Automated checks
 
 - Bootstrap Prompt contains app identifier/version, the absolute public skill index URL, a BYOD Spreadsheet reference, optional context, and minimal safety rules.
+- Mode A keeps the legacy full prompt; B contains the index URL only; C lists metadata and absolute URLs for all five skills, schema, and Link protocol. B/C share the same retrieval policy, role, BYOD reference, context, and safety rules.
 - The no-context case is campaign-independent. Invocation context is serialized as data and fenced code is escaped.
 - The five skill files have basic YAML frontmatter with matching names and non-empty descriptions; each has a references directory and resolvable relative Markdown links.
-- The public artifact build includes `ai/` plus a `.txt` mirror for every Markdown file, while excluding repository `docs/` and local configuration.
+- Bootstrap modes B and C share the same role, BYOD reference, invocation context, safety rules, and retrieval policy; C adds only metadata and direct URLs for each resource.
+- The public artifact build includes the existing `ai/` Markdown files without HTML, TXT, or GitHub Raw variants, and excludes repository `docs/` and local configuration.
 - Existing ABSA'n Link/Prompt, OAuth storage, M2 task logic, and MacroDroid checks remain in the automated test suite.
 
 Commands run locally:
@@ -16,11 +18,11 @@ Commands run locally:
 - `python3 -B -m unittest tests/safety_checks.py` — passed (8 checks).
 - `node --check src/app.js` and `node --check src/bootstrap-prompt.js` — passed.
 - `git diff --check` — passed.
-- `scripts/build-pages.py` in a temporary copy with a synthetic Client ID — passed; all 13 source Markdown files and their 13 same-content `.txt` mirrors were present in `_site/`.
+- `scripts/build-pages.py` in a temporary copy with a synthetic Client ID — passed; all 13 source Markdown files were present in `_site/`, with no TXT mirrors.
 
 ## Cross-model behavior
 
-The following require pasting the generated Bootstrap Prompt into each provider and cannot be established by static tests. Markdown has same-content `.txt` mirrors as a retrieval fallback. Mark these checks only after observing the provider's actual response. A model that cannot fetch a skill or the BYOD workbook must disclose that limitation.
+The following require pasting the generated Bootstrap Prompt into each provider and cannot be established by static tests. Mark these checks only after observing the provider's actual response. A model that cannot fetch a skill or the BYOD workbook must disclose that limitation.
 
 | Check | ChatGPT | Claude | Gemini |
 |---|---|---|---|

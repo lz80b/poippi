@@ -40,6 +40,7 @@ v1で対応するactionは画面移動のみ。
 
 - ホームの「Bootstrap Prompt」はキャンペーン選択なしで起動できる。Invocation Contextは任意で、利用者が選んだCampaignまたはTaskのID/表示名だけを含める。
 - Bootstrap Promptにはアプリ識別子/PoC版、絶対URLの公開スキル索引、入力済みSpreadsheetの参照URL、必要時のスキル取得指示、最小安全規約を含む。OAuth tokenやシート行データを含めない。
+- 比較方式はA: Full Prompt · Legacy (CP選択必須)、B: 索引URLのみ、C: 索引URL+5機能スキル/共通スキーマ/ABSA'n Linkの完全URL直書き。B/CはリソースURL列挙だけを差分とし、必要分だけ取得する。
 - 公開ソースは`ai/index.md`、各`ai/skills/*/SKILL.md`、`ai/schema.md`、`ai/protocol/absa-link.md`。Agent Skills構造の部分的なPoCで、完全準拠は主張しない。
 - AIは必要スキルを取得し、複数スキルを組み合わせ、話題変更に応じて取得済みのものを再利用するよう指示される。取得不能やBYODアクセス不能を成功扱いしない。
 - 既存の「Full Prompt · Legacy」は残し、キャンペーン単位で関連Rewards/Tasksを全文に含める比較方式とする。

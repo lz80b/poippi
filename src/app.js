@@ -105,12 +105,15 @@ function selectedInvocationContext() {
   };
 }
 
-function prepareBootstrapPrompt() {
+function prepareBootstrapPrompt(urlMode = 'index') {
   const context = selectedInvocationContext();
+  const direct = urlMode === 'direct';
   showPrompt(
-    buildBootstrapPrompt({ spreadsheetId: el.spreadsheetId.value, invocationContext: context }),
-    'Bootstrap Prompt · Dynamic Skills',
-    '軽量な起動指示と任意の初期コンテキストだけを含みます。GHPの公開スキルとBYOD参照先はAI側で取得できるか確認してください。',
+    buildBootstrapPrompt({ spreadsheetId: el.spreadsheetId.value, invocationContext: context, urlMode }),
+    direct ? 'Bootstrap Prompt · Direct URLs' : 'Bootstrap Prompt · Index URL',
+    direct
+      ? '索引URLに加え、全スキル・共通スキーマ・Link仕様の完全URLを列挙しました。必要な本文だけ取得してください。'
+      : 'スキル索引URLのみを含む方式です。質問に必要なスキル本文を取得できるか確認してください。',
   );
 }
 
@@ -679,6 +682,7 @@ function init() {
   el.schemaButton.addEventListener('click', validateSchema);
   el.dashboardButton.addEventListener('click', loadDashboard);
   el.bootstrapPromptButton.addEventListener('click', prepareBootstrapPrompt);
+  document.querySelector('#direct-prompt-button').addEventListener('click', () => prepareBootstrapPrompt('direct'));
   el.fullPromptButton.addEventListener('click', () => preparePrompt(el.campaignSelect.value));
   document.querySelector('#macrodroid-test-button').addEventListener('click', async () => {
     const status = document.querySelector('#macrodroid-test-status');

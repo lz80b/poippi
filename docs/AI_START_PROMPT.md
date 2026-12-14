@@ -2,7 +2,7 @@
 
 ## M3.0 Dynamic Skills PoC
 
-M3.0では、上記の全文埋め込み型指示を比較用に残しつつ、軽量Bootstrap Promptも実験する。Bootstrapはアプリ識別子/版、スキル索引、利用者が指定したBYOD参照先、任意Invocation Contextと最小安全規約だけを含む。質問に必要な公開SKILL.mdとreferencesを取得し、取得失敗時は成功したふりをしない。ホームからはCPなしで開始でき、対話中の話題変更も許容する。Bootstrap Prompt本体は`src/bootstrap-prompt.js`、公開スキルは`ai/index.md`を正本とする。
+M3.0では、上記の全文埋め込み型指示を比較用に残しつつ、Bootstrap Promptも実験する。方式Bは索引URLのみ、方式Cは同じ索引に全スキル・共通スキーマ・ABSA'n LinkのURLを直接列挙する。役割・BYOD参照先・Invocation Context・安全規約・必要分だけ取得する指示は共通にし、URL提示方法のみを比べる。質問に必要な公開SKILL.mdとreferencesを取得し、失敗時は成功したふりをしない。Bootstrap Prompt本体は`src/bootstrap-prompt.js`、公開スキルは`ai/index.md`を正本とする。
 
 Agent Skills標準は将来目標で、現段階ではSKILL.mdとYAML frontmatter、references/等の基本構造を用いる部分的なPoCである。完全準拠を主張しない。アプリ本体はGitHub Pagesから`ai/`を配布する。
 
