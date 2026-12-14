@@ -1,6 +1,7 @@
 import { EXISTING_SCHEMA } from './schema-definition.js';
 import { readWorkbookData, validateWorkbookSchema } from './schema-validator.js';
 import { buildCampaignPrompt, parseAbsaLink } from './absa.js';
+import { loadSpreadsheetId, saveSpreadsheetId } from './storage.js';
 
 const READ_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
 let accessToken = null;
@@ -23,9 +24,6 @@ const el = {
   promptPanel: document.querySelector('#prompt-panel'),
   promptText: document.querySelector('#prompt-text'),
   promptStatus: document.querySelector('#prompt-status'),
-  linkConfirm: document.querySelector('#link-confirm'),
-  linkTitle: document.querySelector('#link-title'),
-  linkMessage: document.querySelector('#link-message'),
   spreadsheetId: document.querySelector('#spreadsheet-id'),
   status: document.querySelector('#status'),
   indicator: document.querySelector('#auth-indicator'),
@@ -72,22 +70,29 @@ function preparePrompt(campaignId) {
   el.promptPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function showLinkConfirmation(data) {
-  if (!pendingCampaignId) return;
-  const campaign = data.Campaigns.find((item) => item.campaign_id === pendingCampaignId);
+function focusCampaign(campaignId) {
+  const row = [...el.dashboardResults.querySelectorAll('[data-campaign-id]')].find((item) => item.dataset.campaignId === campaignId);
+  if (!row) {
+    setStatus('ABSA\'n LinkのキャンペーンIDは、読み込んだブック内にありませんでした。', 'error');
+    return false;
+  }
+  row.classList.add('link-target');
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => row.classList.remove('link-target'), 2400);
   pendingCampaignId = '';
-  if (!campaign) {
-    el.linkTitle.textContent = '対象が見つかりません';
-    el.linkMessage.textContent = 'ABSA\'n LinkのキャンペーンIDは、読み込んだブック内にありませんでした。';
-    el.linkConfirm.hidden = false;
-    document.querySelector('#link-open').hidden = true;
+  return true;
+}
+
+function handleLinkHash() {
+  const link = parseAbsaLink(location.hash);
+  if (!link) return;
+  history.replaceState(null, '', `${location.pathname}${location.search}`);
+  if (link.version !== '1' || link.action !== 'open-campaign' || !link.campaignId || link.extraParameters.length) {
+    setStatus('未対応または不正なABSA\'n Linkです。ブックや画面の状態は変更していません。', 'error');
     return;
   }
-  el.linkTitle.textContent = 'キャンペーンを表示';
-  el.linkMessage.textContent = `「${campaign['キャンペーン名'] || '名称未入力'}」を画面で表示しますか？ 読み取り後の画面移動だけを行います。`;
-  el.linkConfirm.dataset.campaignId = campaign.campaign_id;
-  document.querySelector('#link-open').hidden = false;
-  el.linkConfirm.hidden = false;
+  pendingCampaignId = link.campaignId;
+  if (latestData) focusCampaign(pendingCampaignId);
 }
 
 function setConnected(connected) {
@@ -104,7 +109,6 @@ function clearData() {
   verifiedSpreadsheetId = '';
   latestData = null;
   clearPrompt();
-  el.linkConfirm.hidden = true;
   el.schemaResults.replaceChildren();
   el.dashboardResults.replaceChildren();
   el.dashboardButton.disabled = true;
@@ -200,9 +204,11 @@ async function validateSchema() {
       el.dashboardButton.disabled = false;
     }
     setSchemaStatus(result.valid ? '照合完了。明細行は取得していません。' : '照合完了。差異を確認してください。', result.valid ? 'success' : 'error');
+    return result.valid;
   } catch (error) {
     if (error.status === 401) clearToken();
     setSchemaStatus(error instanceof Error ? error.message : 'スキーマ照合に失敗しました。', 'error');
+    return false;
   } finally {
     el.schemaButton.disabled = !accessToken;
   }
@@ -321,26 +327,22 @@ async function loadDashboard() {
     const data = await readWorkbookData({ spreadsheetId: id, token: accessToken, validation: latestValidation });
     latestData = data;
     renderDashboard(data);
-    showLinkConfirmation(data);
-    setDashboardStatus('読込完了。データはメモリ内のみで、スプレッドシートへ変更はありません。', 'success');
+    const campaignFound = !pendingCampaignId || focusCampaign(pendingCampaignId);
+    setDashboardStatus(campaignFound ? '読込完了。データはメモリ内のみで、スプレッドシートへ変更はありません。' : '読込完了。リンク先のキャンペーンはブック内にありません。', campaignFound ? 'success' : 'error');
+    return true;
   } catch (error) {
     if (error.status === 401) clearToken();
     setDashboardStatus(error instanceof Error ? error.message : 'ダッシュボードの読込に失敗しました。', 'error');
+    return false;
   } finally {
     el.dashboardButton.disabled = !accessToken || !latestValidation?.valid || verifiedSpreadsheetId !== el.spreadsheetId.value.trim();
   }
 }
 
 function init() {
-  const link = parseAbsaLink(location.hash);
-  history.replaceState(null, '', `${location.pathname}${location.search}`);
-  if (link) {
-    if (link.version !== '1' || link.action !== 'open-campaign' || !link.campaignId || link.extraParameters.length) {
-      setStatus('未対応または不正なABSA\'n Linkです。ブックや画面の状態は変更していません。', 'error');
-    } else {
-      pendingCampaignId = link.campaignId;
-    }
-  }
+  el.spreadsheetId.value = loadSpreadsheetId();
+  handleLinkHash();
+  window.addEventListener('hashchange', handleLinkHash);
   const clientId = window.POI_KATSU_CONFIG?.googleClientId;
   if (typeof clientId !== 'string' || !clientId.endsWith('.apps.googleusercontent.com') || clientId.startsWith('YOUR_')) {
     setStatus('設定が必要です。config.example.jsをconfig.jsにコピーし、Google OAuth Client IDを設定してください。', 'error');
@@ -365,11 +367,14 @@ function init() {
         const expiryMs = Math.max(1, Number(response.expires_in || 3600) - 30) * 1000;
         tokenExpiryTimer = setTimeout(clearToken, expiryMs);
         setConnected(true);
-        setStatus('認可されました。Spreadsheet IDを入力して構造を照合してください。', 'success');
+        setStatus('認可されました。スキーマ照合とデータ読み込みを開始します。', 'success');
+        void (async () => {
+          if (await validateSchema()) await loadDashboard();
+        })();
       },
       error_callback: () => setStatus('認可画面を開けませんでした。ポップアップ設定と許可オリジンを確認してください。', 'error'),
     });
-    tokenClient.requestAccessToken({ prompt: accessToken ? '' : 'consent' });
+    tokenClient.requestAccessToken({ prompt: '' });
   });
   el.signoutButton.addEventListener('click', () => {
     const tokenToRevoke = accessToken;
@@ -398,25 +403,16 @@ function init() {
       el.promptText.select();
     }
   });
-  document.querySelector('#link-dismiss').addEventListener('click', () => { el.linkConfirm.hidden = true; });
-  document.querySelector('#link-open').addEventListener('click', () => {
-    const id = el.linkConfirm.dataset.campaignId;
-    const row = [...el.dashboardResults.querySelectorAll('[data-campaign-id]')].find((item) => item.dataset.campaignId === id);
-    el.linkConfirm.hidden = true;
-    if (!row) return;
-    row.classList.add('link-target');
-    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => row.classList.remove('link-target'), 2400);
-  });
-  document.querySelector('#spreadsheet-id').addEventListener('input', () => {
-    pendingCampaignId = '';
-    el.linkConfirm.hidden = true;
+  el.spreadsheetId.addEventListener('input', () => {
+    saveSpreadsheetId(el.spreadsheetId.value);
   });
   el.spreadsheetId.addEventListener('input', () => {
     if (el.spreadsheetId.value.trim() === verifiedSpreadsheetId) return;
     latestValidation = null;
     verifiedSpreadsheetId = '';
     el.schemaResults.replaceChildren();
+    latestData = null;
+    clearPrompt();
     el.dashboardResults.replaceChildren();
     el.dashboardButton.disabled = true;
     setSchemaStatus('Spreadsheet IDが変わりました。再度照合してください。');

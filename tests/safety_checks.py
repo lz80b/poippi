@@ -5,6 +5,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "src/app.js").read_text()
 SCHEMA = (ROOT / "src/schema-validator.js").read_text()
+STORAGE = (ROOT / "src/storage.js").read_text()
 HTML = (ROOT / "index.html").read_text()
 IGNORE = (ROOT / ".gitignore").read_text()
 WORKFLOW = (ROOT / ".github/workflows/pages.yml").read_text()
@@ -19,10 +20,16 @@ class SafetyChecks(unittest.TestCase):
         self.assertNotIn("https://www.googleapis.com/auth/drive", APP)
 
     def test_no_token_or_cell_persistence_or_console_logging(self):
-        for forbidden in ("localStorage", "sessionStorage", "console.log", "console.error"):
+        for forbidden in ("sessionStorage", "console.log", "console.error"):
             with self.subTest(forbidden=forbidden):
                 self.assertNotIn(forbidden, APP + SCHEMA)
         self.assertIn("let accessToken = null", APP)
+        self.assertNotIn("localStorage", APP + SCHEMA)
+        self.assertIn("poippi.spreadsheetId", STORAGE)
+        self.assertNotIn("accessToken", STORAGE)
+        self.assertNotIn("token", STORAGE.lower())
+        self.assertNotIn("prompt: accessToken", APP)
+        self.assertIn("requestAccessToken({ prompt: '' })", APP)
 
     def test_cell_values_are_only_inserted_as_text(self):
         self.assertIn("td.textContent =", APP)
