@@ -10,6 +10,7 @@ GitHub Pages向けの静的アプリ。Google SheetsをBYOD (Bring Your Own Data
 4. Spreadsheet IDを入力してGoogle認可すると、スキーマ照合とデータ読込を自動実行し、ホームを表示する。Tasksタブは任意で、旧ブックでは追加不要。IDはbrowser profileのlocalStorageへ保存する。個人利用実験として、明示的に有効化した場合だけOAuthトークンと絶対有効期限も保存し、有効なら再認可を省略する。
 5. ホームは期限超過、今日、7日以内、それ以降、日程未定のタスクをJSTで分類する。依存タスクの未完了、循環、存在しないIDは区別して示す。ナビゲーションはホーム・攻略・予定・着金・決済・設定。
 6. タスク選択で関連キャンペーン情報を表示する。ABSA'n Promptには選択キャンペーンのTasksとRewardsを含め、プレビューで範囲を確認できる。Linkは`open-campaign`、`open-task`、`open-home`を読み取り専用で処理する。GHPからの書込や本番ブックの移行は行わない。
+7. MacroDroidの実験ボタンでlocalhostへのfetchと画面遷移方式を比較できる。ユーザーの再試行でfetch起動成功が報告されたため、今後はfetchを採用候補とする。`no-cors`応答は起動完了を示さないため、MacroDroid実行履歴で確認する。M3着手前の状態は[`docs/M2_CHECKPOINT.md`](docs/M2_CHECKPOINT.md)を参照。
 
 ## Checks
 
