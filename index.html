@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>ポイ活 | MVP-1.1</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="config.js" defer></script>
+    <script type="module" src="src/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="./" aria-label="ポイ活ホーム"><span class="mark">P</span> POI KATSU <span class="build">MVP-1.1 / LAB</span></a>
+      <span class="architecture">STATIC APP <i></i> READ ONLY</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">FIELD TEST 01 <span>·</span> GOOGLE SHEETS</p>
+        <h1>正本はそのまま、<em>攻略を見渡す。</em></h1>
+        <p class="lead">あなたのGoogle Sheetsを外部の正データとして読み込みます。検証と表示はこのブラウザ内で行い、ブックには書き込みません。</p>
+      </section>
+
+      <section class="workspace" aria-labelledby="connect-title">
+        <div class="section-heading">
+          <div><p class="step">01 / CONNECT</p><h2 id="connect-title">接続設定</h2></div>
+          <span class="scope-tag">SHEETS.READONLY</span>
+        </div>
+
+        <div class="connection-row">
+          <div class="connection-state"><span id="auth-indicator" class="indicator"></span><span id="auth-label">未接続</span></div>
+          <button id="auth-button" class="button button-dark" type="button" disabled>Googleで認可</button>
+          <button id="signout-button" class="button button-light" type="button" hidden>認可を解除</button>
+        </div>
+
+        <div class="fields">
+          <label for="spreadsheet-id">スプレッドシートID <span>URLの /d/ と /edit の間の文字列</span></label>
+          <input id="spreadsheet-id" type="text" autocomplete="off" spellcheck="false" placeholder="IDを貼り付け" />
+        </div>
+
+        <div class="action-row">
+          <p>このタブを閉じると認可トークンは破棄されます。</p>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">設定を確認しています。</p>
+      </section>
+
+      <section class="schema-check" aria-labelledby="schema-title">
+        <div class="section-heading">
+          <div><p class="step">02 / SCHEMA CHECK</p><h2 id="schema-title">ブック構造を照合</h2></div>
+          <button id="schema-button" class="button button-dark" type="button" disabled>既存5タブを検証</button>
+        </div>
+        <p class="schema-explainer">タブ情報、ヘッダー1行、代表数式セルだけを読み取ります。明細行は取得しません。</p>
+        <p id="schema-status" class="status" role="status" aria-live="polite">Google認可後に実行できます。</p>
+        <div id="schema-results" class="schema-results" aria-live="polite"></div>
+        <p class="schema-note">Rewardsの補助P:Qは照合対象外です。Tasks / Conditions / Transactionsは未登録のため、ここでは追加しません。</p>
+      </section>
+
+      <section class="dashboard" aria-labelledby="dashboard-title">
+        <div class="section-heading dashboard-heading">
+          <div><p class="step">03 / DASHBOARD</p><h2 id="dashboard-title">ポイ活ダッシュボード</h2></div>
+          <button id="dashboard-button" class="button button-accent" type="button" disabled>データを読み込む <span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="dashboard-explainer">スキーマ照合後、既存5タブのデータ行をブラウザのメモリ内だけに読み込みます。金額は単位を分けて表示し、合算しません。</p>
+        <p id="dashboard-status" class="status" role="status" aria-live="polite">先にスキーマ照合を実行してください。</p>
+        <div id="dashboard-results"></div>
+        <section id="prompt-panel" class="absa-panel" aria-labelledby="prompt-title" hidden>
+          <div class="section-heading">
+            <div><p class="step">04 / ABSA'N PROMPT</p><h3 id="prompt-title">AIに渡す文面を確認</h3></div>
+            <button id="prompt-close" class="button button-light" type="button">閉じる</button>
+          </div>
+          <p class="dashboard-explainer">選択したキャンペーンと関連する還元だけを含みます。内容を確認してからコピーし、利用者が選んだAIへ貼り付けてください。</p>
+          <textarea id="prompt-text" readonly rows="18" aria-label="AIに渡す文面"></textarea>
+          <div class="action-row"><p>アプリからAIへの送信は行いません。</p><button id="prompt-copy" class="button button-accent" type="button">確認してコピー</button></div>
+          <p id="prompt-status" class="status" role="status" aria-live="polite"></p>
+        </section>
+        <p class="schema-note">データはこのタブを閉じるか認可を解除すると破棄されます。Tasks / Conditions / Transactionsのタブ追加は行いません。</p>
+      </section>
+
+      <aside id="link-confirm" class="link-confirm" aria-live="polite" hidden>
+        <div><p class="step">ABSA'N LINK · OPEN ONLY</p><h2 id="link-title">キャンペーンを表示</h2><p id="link-message"></p></div>
+        <div class="action-row"><button id="link-open" class="button button-dark" type="button">このキャンペーンを表示</button><button id="link-dismiss" class="button button-light" type="button">キャンセル</button></div>
+      </aside>
+
+      <footer><span>ABSA'n · HUMAN IN THE LOOP</span><span>値はこの画面内でのみ表示</span></footer>
+    </main>
+  </body>
+</html>

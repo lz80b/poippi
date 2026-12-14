@@ -1,0 +1,21 @@
+# poi-katsu Agent Instructions
+
+## Product and architecture
+- Implement MVP-1.1 as a static web application deployable to GitHub Pages; do not add a backend or hosted LLM service.
+- Follow ABSA'n / BBPuHs: Bring Your Own AI and Browser, Prompt as Application, URL as Interface, Human-in-the-loop, and Static-first.
+- Keep deterministic calculations in application logic; an LLM may explain results but is not the source of truth.
+- Treat the user-selected Google Spreadsheet as BYOD (Bring Your Own Data), the external source of truth for that dataset.
+- Read the BYOD source only; do not infer columns, change the workbook schema, write back, or migrate production data until the real schema is documented and a copy is approved for rehearsal.
+
+## Data and security
+- Sheets access is read-only (`spreadsheets.readonly`). Do not implement write APIs or automatic application of AI proposals.
+- Keep OAuth access tokens in memory only. Never place credentials, tokens, personal data, real spreadsheet IDs, or production rows in tracked files, URLs, logs, screenshots, or fixtures.
+- Use text-only DOM insertion for spreadsheet values. Treat all sheet content as untrusted.
+- Use synthetic data for examples and tests. Validate any migration only against a copy of the workbook.
+- Keep browser configuration in a local ignored file with a tracked dummy example.
+
+## Workflow
+- Read `docs/HANDOFF.md` and `docs/IMPLEMENTATION_PLAN.md` before changing data models.
+- Record confirmed schema and unresolved questions in `docs/schema.md`; only record anonymized structure.
+- Keep implementation changes small and explain any assumptions in the implementation plan.
+- Run project checks when requested by the implementation plan; never deploy or modify production spreadsheets without explicit user confirmation.
