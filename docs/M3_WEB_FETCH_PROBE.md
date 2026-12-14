@@ -79,3 +79,17 @@ A subsequent user-provided report also states that all five exact URLs were fetc
 | `test/` | Retrieved; identifier present | Tool described the title and code block; raw body unavailable |
 
 The report supports successful direct retrieval across the five URL forms in Claude. For TXT and HTML-derived output, it confirms only the converted representation described by that tool, not exact response bytes or raw markup. The test date was not stated. As above, this probe does not verify retrieval of the actual M3 skill files or nested-link traversal.
+
+## Gemini retrieval report
+
+The user-provided Gemini report shows different results by file form:
+
+| URL path | Reported result | Body or error |
+|---|---|---|
+| `test.md` | Failed | `URL_FETCH_STATUS_MISC_ERROR`: "I'm sorry. I'm not able to access the website(s) you've provided." |
+| `SKILL.md` | Failed | `URL_FETCH_STATUS_MISC_ERROR`: "I'm sorry. I'm not able to access the website(s) you've provided." |
+| `test.txt` | Retrieved; identifier present | `POIPPI_WEB_FETCH_PROBE=PWFP-20261215-7C91E4A2` |
+| `test.html` | Retrieved; identifier present | `poippi web fetch probe / POIPPI_WEB_FETCH_PROBE=PWFP-20261215-7C91E4A2` |
+| `test/` | Retrieved; identifier present | `poippi web fetch probe / POIPPI_WEB_FETCH_PROBE=PWFP-20261215-7C91E4A2` |
+
+This report indicates a file-form difference in this Gemini run: both Markdown URLs failed while TXT and the two HTML forms succeeded. The successful HTML output is a rendered/extracted representation, not raw HTML bytes. The provider's quoted error and extracted bodies are recorded as reported; HTTP status, redirect behavior, and test date were not provided. This probe result does not by itself establish behavior for the actual M3 skill documents or nested-link traversal.
