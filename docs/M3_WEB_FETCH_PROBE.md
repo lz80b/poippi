@@ -57,3 +57,11 @@ For each URL, report whether the body was retrieved. If retrieved, quote the exa
 Run `scripts/check-gh-pages-probes.sh` after the Pages deployment. For each path it prints the response headers, final HTTP status, Content-Type, redirect count, effective URL, and response body. `redirect_count=0` means no redirect occurred.
 
 Do not interpret an AI report of index retrieval as proof that any probe body was retrieved. Record the five URL results individually for each provider.
+
+## Observed ChatGPT result
+
+Tested 2026-12-15. ChatGPT was instructed to request each exact URL independently, without an intermediary page. It reported successful body retrieval for all five URLs, including `SKILL.md` (5/5; no retrieval errors). It reported `text/markdown` for both Markdown paths, `text/plain` for the TXT path, and `text/html` for the HTML file and directory index. The same probe identifier, `PWFP-20261215-7C91E4A2`, was present in all five extracted bodies. The reported extracted text was `POIPPI_WEB_FETCH_PROBE=PWFP-20261215-7C91E4A2 lz80b.github.io` for each URL.
+
+The extracted text reported by the retrieval tool included the host name `lz80b.github.io` after the probe text. This is a tool-extracted representation, not independently verified raw HTTP response bytes. The report did not expose status codes, trailing newlines, raw HTML markup, or cache behavior.
+
+This result shows that direct URL retrieval worked for these probe resources in this ChatGPT run. It does not establish that the actual M3 skill documents or references are retrieved successfully, and it does not resolve the earlier failure when following URLs discovered inside the index. Those are separate checks in `docs/M3_VALIDATION.md`.
