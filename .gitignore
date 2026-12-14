@@ -1,0 +1,17 @@
+# Local OAuth configuration (contains a public but user-specific client ID)
+/config.js
+
+# Local secrets, exports, and downloaded production data
+.env*
+/data/
+*.csv
+*.tsv
+*.xlsx
+*.xls
+
+# Generated Pages artifact
+/_site/
+
+# Tool output
+node_modules/
+.DS_Store
