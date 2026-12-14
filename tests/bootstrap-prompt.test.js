@@ -12,6 +12,7 @@ test('Bootstrap Prompt supports CP-free home invocation and a BYOD reference', (
   assert.ok(prompt.includes(SKILLS_INDEX_URL));
   assert.match(prompt, /https:\/\/docs\.google\.com\/spreadsheets\/d\/synthetic-sheet-id\/edit/);
   assert.match(prompt, /対話を特定キャンペーンに固定しない/);
+  assert.match(prompt, /拡張子を`\.txt`へ置き換えたGHPミラー/);
   assert.match(prompt, /\{\s*\}/);
   assert.doesNotMatch(prompt, /access_token|Bearer |oauth_token/i);
 });
@@ -42,6 +43,7 @@ test('published skill pack has valid basic frontmatter and references', async ()
     assert.match(name, /^[a-z0-9-]{1,64}$/);
     assert.ok(frontmatter.match(/^description: (.+)$/m)[1].length <= 1024);
     assert.ok(index.includes(`https://lz80b.github.io/poippi/ai/skills/${name}/SKILL.md`));
+    assert.ok(index.includes(`https://lz80b.github.io/poippi/ai/skills/${name}/SKILL.txt`));
   }
   assert.ok(index.includes('https://lz80b.github.io/poippi/ai/schema.md'));
   assert.ok(index.includes('https://lz80b.github.io/poippi/ai/protocol/absa-link.md'));

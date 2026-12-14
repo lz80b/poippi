@@ -56,6 +56,7 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn('("index.html", "styles.css", "favicon.svg")', build)
         self.assertIn('copytree("src"', build)
         self.assertIn('copytree("ai", site / "ai")', build)
+        self.assertIn('markdown_file.with_suffix(".txt")', build)
         self.assertNotIn('copytree("docs"', build)
 
     def test_schema_controls_replace_manual_range_entry(self):

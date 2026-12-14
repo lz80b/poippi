@@ -6,15 +6,15 @@ Load only the skill or skills relevant to the user's current question. Follow re
 
 ## Skills
 
-- [Campaign management](https://lz80b.github.io/poippi/ai/skills/campaign/SKILL.md) — interpret campaign status, requirements, and progress.
-- [Task management](https://lz80b.github.io/poippi/ai/skills/task/SKILL.md) — classify JST task dates and explain dependencies.
-- [Reward and receipt tracking](https://lz80b.github.io/poippi/ai/skills/reward/SKILL.md) — interpret expected and received rewards without mixing units.
-- [Payment methods and charge routes](https://lz80b.github.io/poippi/ai/skills/payment/SKILL.md) — inspect available methods and recorded routes without assuming unrecorded rewards.
-- [Writer and source-of-truth rules](https://lz80b.github.io/poippi/ai/skills/writer/SKILL.md) — prepare human-reviewable change proposals without writing to the workbook.
+- [Campaign management](https://lz80b.github.io/poippi/ai/skills/campaign/SKILL.md) — [plain-text fallback](https://lz80b.github.io/poippi/ai/skills/campaign/SKILL.txt); interpret campaign status, requirements, and progress.
+- [Task management](https://lz80b.github.io/poippi/ai/skills/task/SKILL.md) — [plain-text fallback](https://lz80b.github.io/poippi/ai/skills/task/SKILL.txt); classify JST task dates and explain dependencies.
+- [Reward and receipt tracking](https://lz80b.github.io/poippi/ai/skills/reward/SKILL.md) — [plain-text fallback](https://lz80b.github.io/poippi/ai/skills/reward/SKILL.txt); interpret expected and received rewards without mixing units.
+- [Payment methods and charge routes](https://lz80b.github.io/poippi/ai/skills/payment/SKILL.md) — [plain-text fallback](https://lz80b.github.io/poippi/ai/skills/payment/SKILL.txt); inspect available methods and recorded routes without assuming unrecorded rewards.
+- [Writer and source-of-truth rules](https://lz80b.github.io/poippi/ai/skills/writer/SKILL.md) — [plain-text fallback](https://lz80b.github.io/poippi/ai/skills/writer/SKILL.txt); prepare human-reviewable change proposals without writing to the workbook.
 
 ## Shared references
 
-- [Current six-tab schema](https://lz80b.github.io/poippi/ai/schema.md)
-- [ABSA'n read-only Link protocol](https://lz80b.github.io/poippi/ai/protocol/absa-link.md)
+- [Current six-tab schema](https://lz80b.github.io/poippi/ai/schema.md) — [plain-text fallback](https://lz80b.github.io/poippi/ai/schema.txt)
+- [ABSA'n read-only Link protocol](https://lz80b.github.io/poippi/ai/protocol/absa-link.md) — [plain-text fallback](https://lz80b.github.io/poippi/ai/protocol/absa-link.txt)
 
-These files are an experimental, partial adoption of the [Agent Skills structure](https://agentskills.io/specification). They are not a claim of full specification compliance. If you cannot retrieve a file or cannot access the user's BYOD source, state that limitation and do not claim otherwise.
+These files are an experimental, partial adoption of the [Agent Skills structure](https://agentskills.io/specification). They are not a claim of full specification compliance. Prefer `SKILL.md`; if a Markdown URL cannot be retrieved, try the matching `.txt` URL. The `.txt` copies contain the same frontmatter and content. If both formats fail, or you cannot access the user's BYOD source, state that limitation and do not claim otherwise.
