@@ -34,4 +34,12 @@ v1で対応するactionは画面移動のみ。
 
 ## 起動プロンプト正本
 
-アプリの一般起動指示は `docs/AI_START_PROMPT.md` に記録。選択Campaign向けの実データ文面は `src/absa.js` の`AI_START_PROMPT`と`buildCampaignPrompt`で組み立てる。
+全文埋め込み型の比較用Promptは`src/absa.js`の`AI_START_PROMPT`と`buildCampaignPrompt`で組み立て、アプリの一般指示は`docs/AI_START_PROMPT.md`に記録する。
+
+## M3.0 Dynamic Agent Skills PoC
+
+- ホームの「Bootstrap Prompt」はキャンペーン選択なしで起動できる。Invocation Contextは任意で、利用者が選んだCampaignまたはTaskのID/表示名だけを含める。
+- Bootstrap Promptにはアプリ識別子/PoC版、絶対URLの公開スキル索引、入力済みSpreadsheetの参照URL、必要時のスキル取得指示、最小安全規約を含む。OAuth tokenやシート行データを含めない。
+- 公開ソースは`ai/index.md`、各`ai/skills/*/SKILL.md`、`ai/schema.md`、`ai/protocol/absa-link.md`。Agent Skills構造の部分的なPoCで、完全準拠は主張しない。
+- AIは必要スキルを取得し、複数スキルを組み合わせ、話題変更に応じて取得済みのものを再利用するよう指示される。取得不能やBYODアクセス不能を成功扱いしない。
+- 既存の「Full Prompt · Legacy」は残し、キャンペーン単位で関連Rewards/Tasksを全文に含める比較方式とする。

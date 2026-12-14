@@ -29,6 +29,10 @@
 
 2026-12-15 MacroDroid追記: HTTPS GitHub Pagesから `http://127.0.0.1:8080/absan-test` へfetchする実験と、通常リンク/location.href/window.openの比較を追加。利用者から、最初の失敗後の再試行でfetch起動が成功したとの報告あり。以後の採用候補はfetch。no-cors応答だけで起動成功を判定せず、端末のMacroDroid実行履歴で確認する。詳細は`docs/M2_CHECKPOINT.md`。
 
+2026-12-15 M3.0追記: 動的スキル索引・5機能スキル・スキーマ/ABSA'n Link資料をGHP配布物`ai/`に追加する。ホーム起動可能な軽量Bootstrap Promptと任意Invocation Contextを実装し、Full Prompt · Legacyを比較用に維持する。アプリはBYODデータをAIへ自動送信しない。AIごとのスキル取得とBYODアクセス可否は実機で別途確認する。
+
+M3.0実装/自動検証: Bootstrap生成、スキルfrontmatter/references/link検証、GHP artifact inclusionの自動チェックを追加。3モデルの実際のSkill取得・BYOD接続は利用者の各AI接続と認可に依存するため、未実施として`docs/M3_VALIDATION.md`に記録。
+
 進捗: MVP-1.1のフェーズ1〜8、M2、およびMacroDroid起動方式の実験UIは公開済み。2026-12-15にM3前チェックポイントを記録し、`m2-checkpoint-2026-12-15`タグを付与する。M3の具体的な要求・受入条件は未定義のため、構造変更の前に計画へ記録する。実ブックにTasksを追加する場合はコピー上の移行検証を先に行う。
 
 1. ハンドオフ・既存資料をレビューし、矛盾と未確認事項を記録する。完了: 本書のレビュー節と質問を更新。

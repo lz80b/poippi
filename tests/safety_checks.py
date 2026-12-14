@@ -55,6 +55,7 @@ class SafetyChecks(unittest.TestCase):
         build = (ROOT / "scripts/build-pages.py").read_text()
         self.assertIn('("index.html", "styles.css", "favicon.svg")', build)
         self.assertIn('copytree("src"', build)
+        self.assertIn('copytree("ai", site / "ai")', build)
         self.assertNotIn('copytree("docs"', build)
 
     def test_schema_controls_replace_manual_range_entry(self):
@@ -65,6 +66,9 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn('id="prompt-share"', HTML)
         self.assertIn('id="prompt-return"', HTML)
         self.assertIn('id="prompt-copy-close"', HTML)
+        self.assertIn('id="bootstrap-prompt-button"', HTML)
+        self.assertIn('id="full-prompt-button"', HTML)
+        self.assertIn('id="prompt-campaign-select"', HTML)
         self.assertIn('id="macrodroid-test-button"', HTML)
         self.assertIn('id="macrodroid-test-status"', HTML)
         self.assertIn('id="macrodroid-link-test"', HTML)
@@ -90,6 +94,7 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn("location.href = 'http://127.0.0.1:8080/absan-test'", APP)
         self.assertIn("window.open('http://127.0.0.1:8080/absan-test')", APP)
         self.assertIn("https://chatgpt.com/", APP)
+        self.assertIn("buildBootstrapPrompt", APP)
 
 
 if __name__ == "__main__":

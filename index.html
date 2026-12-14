@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <title>ポイ活 | MVP-1.1</title>
+    <title>ポイ活 | M3.0</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -13,7 +13,7 @@
   </head>
   <body>
     <header class="topbar">
-      <a class="wordmark" href="./" aria-label="ポイ活ホーム"><span class="mark">P</span> POI KATSU <span class="build">MVP-1.1 / LAB</span></a>
+      <a class="wordmark" href="./" aria-label="ポイ活ホーム"><span class="mark">P</span> POI KATSU <span class="build">M3.0 / LAB</span></a>
       <span class="architecture">STATIC APP <i></i> READ ONLY</span>
     </header>
 
@@ -100,13 +100,27 @@
         <p class="dashboard-explainer">スキーマ照合後、既存タブと存在する場合はTasksのデータ行をブラウザのメモリ内だけに読み込みます。金額は単位を分けて表示し、合算しません。</p>
         <p id="dashboard-status" class="status" role="status" aria-live="polite">先にスキーマ照合を実行してください。</p>
         <div id="dashboard-results"></div>
+        <section class="prompt-workbench" aria-labelledby="prompt-workbench-title">
+          <div class="section-heading">
+            <div><p class="step">04 / ABSA'N PROMPT</p><h3 id="prompt-workbench-title">AI起動文面</h3></div>
+          </div>
+          <p class="dashboard-explainer">Bootstrapは軽量な起動指示だけを渡し、必要な仕様を公開スキルから取得する実験方式です。従来の全文Promptも比較できます。</p>
+          <label for="prompt-campaign-select">Invocation Context <span>任意。未選択なら特定キャンペーンに限定しません。</span></label>
+          <select id="prompt-campaign-select" aria-label="任意の開始キャンペーン">
+            <option value="">指定しない（ホームから開始）</option>
+          </select>
+          <div class="prompt-launch-actions">
+            <button id="bootstrap-prompt-button" class="button button-accent" type="button">Bootstrap Promptを生成</button>
+            <button id="full-prompt-button" class="button button-light" type="button" disabled>全文Promptを生成</button>
+          </div>
+        </section>
         <section id="task-details" class="task-details" aria-live="polite" hidden></section>
         <section id="prompt-panel" class="absa-panel" aria-labelledby="prompt-title" hidden>
           <div class="section-heading">
-            <div><p class="step">04 / ABSA'N PROMPT</p><h3 id="prompt-title">AIに渡す文面を確認</h3></div>
+            <div><p class="step">PROMPT PREVIEW</p><h3 id="prompt-title">AIに渡す文面を確認</h3></div>
             <button id="prompt-close" class="button button-light" type="button">閉じる</button>
           </div>
-          <p class="dashboard-explainer">選択したキャンペーンと関連する還元だけを含みます。Google Sheetsの値はボタン操作により共有先へ渡される場合があります。送信先を確認してください。</p>
+          <p id="prompt-description" class="dashboard-explainer">内容を確認してから共有またはコピーしてください。</p>
           <textarea id="prompt-text" readonly rows="18" aria-label="AIに渡す文面"></textarea>
           <p class="experiment-label">EXPERIMENTAL · Android ChatGPTアプリ内ブラウザで比較してください。共有先の表示、既存会話への復帰、入力欄への反映はOS/ChatGPT側の動作に依存します。</p>
           <div class="prompt-actions">

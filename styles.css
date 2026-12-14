@@ -51,6 +51,7 @@ h2 { margin: 0; font-size: 21px; letter-spacing: -.035em; }
 label { margin-top: 9px; font-size: 12px; font-weight: 600; }
 label span { margin-left: 7px; color: #899088; font-weight: 400; font-size: 10px; }
 input { width: 100%; height: 42px; border: 1px solid #d9dbd2; border-radius: 5px; padding: 0 12px; outline: none; background: #fffefa; color: var(--ink); font: 12px var(--mono); }
+select { width: 100%; min-height: 42px; border: 1px solid #d9dbd2; border-radius: 5px; padding: 0 12px; background: #fffefa; color: var(--ink); font: 12px 'DM Sans','Noto Sans JP',sans-serif; }
 input:focus { border-color: #849d5e; box-shadow: 0 0 0 3px #dce8c84d; }
 input::placeholder { color: #a6aca2; }
 .action-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
@@ -104,6 +105,11 @@ footer { display: flex; justify-content: space-between; padding: 25px 2px 40px; 
   .schema-list { grid-template-columns: 1fr; }
 }
 .dashboard { margin-top: 20px; padding: 28px 32px; background: var(--paper); border: 1px solid #dfe0d7; border-radius: 12px; box-shadow: 0 14px 40px #303d2510; }
+.prompt-workbench { margin-top: 26px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.prompt-workbench h3 { margin: 0; font-size: 16px; }
+.prompt-workbench label { display: block; margin: 18px 0 7px; }
+.prompt-launch-actions { display: flex; gap: 9px; margin-top: 12px; }
+.prompt-launch-actions .button { min-height: 42px; }
 .macrodroid-test { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 10px 24px; margin: 22px 0; padding: 19px 22px; border: 1px solid #cfd7c6; border-left: 4px solid #879967; border-radius: 8px; background: linear-gradient(115deg, #f3f5eb, #fbfaf4); }
 .macrodroid-test h2 { margin: 4px 0 0; font-size: 16px; }
 .macrodroid-test .step { margin: 0; color: #6e7d54; }
@@ -162,6 +168,7 @@ footer { display: flex; justify-content: space-between; padding: 25px 2px 40px; 
   .macrodroid-test-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .macrodroid-test .status { grid-column: 1; }
   .dashboard { padding: 22px 18px; }
+  .prompt-launch-actions { flex-direction: column; }
   .dashboard-heading { align-items: flex-start; flex-direction: column; }
   .dashboard-heading .button { width: 100%; }
   .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

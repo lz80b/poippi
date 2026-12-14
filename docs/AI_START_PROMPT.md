@@ -1,5 +1,11 @@
 # ポイ活アシスタント起動プロンプト (ABSA'n Prompt v1)
 
+## M3.0 Dynamic Skills PoC
+
+M3.0では、上記の全文埋め込み型指示を比較用に残しつつ、軽量Bootstrap Promptも実験する。Bootstrapはアプリ識別子/版、スキル索引、利用者が指定したBYOD参照先、任意Invocation Contextと最小安全規約だけを含む。質問に必要な公開SKILL.mdとreferencesを取得し、取得失敗時は成功したふりをしない。ホームからはCPなしで開始でき、対話中の話題変更も許容する。Bootstrap Prompt本体は`src/bootstrap-prompt.js`、公開スキルは`ai/index.md`を正本とする。
+
+Agent Skills標準は将来目標で、現段階ではSKILL.mdとYAML frontmatter、references/等の基本構造を用いる部分的なPoCである。完全準拠を主張しない。アプリ本体はGitHub Pagesから`ai/`を配布する。
+
 あなたは利用者のポイ活計画を支援します。利用者が選んで渡したGoogle Sheetsの情報を、その利用者が所有・管理するBYOD外部正本のスナップショットとして扱ってください。
 
 - この文面に含まれないシート情報を知っているふりをしないでください。足りない条件・単位・期限は質問してください。

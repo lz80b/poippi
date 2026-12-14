@@ -1,5 +1,6 @@
 import { readWorkbookData, validateWorkbookSchema } from './schema-validator.js';
 import { buildCampaignPrompt, parseAbsaLink } from './absa.js';
+import { buildBootstrapPrompt } from './bootstrap-prompt.js';
 import { analyzeTasks } from './tasks.js';
 import {
   loadAccessToken,
@@ -21,6 +22,7 @@ let verifiedSpreadsheetId = '';
 let latestData = null;
 let pendingCampaignId = '';
 let pendingTaskId = '';
+let selectedTaskId = '';
 let currentView = 'home';
 
 const el = {
@@ -40,6 +42,11 @@ const el = {
   promptPanel: document.querySelector('#prompt-panel'),
   promptText: document.querySelector('#prompt-text'),
   promptStatus: document.querySelector('#prompt-status'),
+  promptTitle: document.querySelector('#prompt-title'),
+  promptDescription: document.querySelector('#prompt-description'),
+  campaignSelect: document.querySelector('#prompt-campaign-select'),
+  bootstrapPromptButton: document.querySelector('#bootstrap-prompt-button'),
+  fullPromptButton: document.querySelector('#full-prompt-button'),
   rememberToken: document.querySelector('#remember-token'),
   spreadsheetId: document.querySelector('#spreadsheet-id'),
   status: document.querySelector('#status'),
@@ -77,15 +84,47 @@ function clearPrompt() {
   setPromptStatus('');
 }
 
+function showPrompt(text, title, description) {
+  el.promptText.value = text;
+  el.promptTitle.textContent = title;
+  el.promptDescription.textContent = description;
+  el.promptPanel.hidden = false;
+  setPromptStatus('文面を表示しました。共有またはコピーする前に内容を確認してください。');
+  el.promptPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function selectedInvocationContext() {
+  const campaignId = el.campaignSelect.value;
+  const campaign = latestData?.Campaigns.find((item) => item.campaign_id === campaignId);
+  const task = latestData?.Tasks?.find((item) => item.task_id === selectedTaskId && item.campaign_id === campaignId);
+  return {
+    campaign_id: campaign?.campaign_id,
+    campaign_name: campaign?.['キャンペーン名'],
+    task_id: task?.task_id,
+    task_title: task?.title,
+  };
+}
+
+function prepareBootstrapPrompt() {
+  const context = selectedInvocationContext();
+  showPrompt(
+    buildBootstrapPrompt({ spreadsheetId: el.spreadsheetId.value, invocationContext: context }),
+    'Bootstrap Prompt · Dynamic Skills',
+    '軽量な起動指示と任意の初期コンテキストだけを含みます。GHPの公開スキルとBYOD参照先はAI側で取得できるか確認してください。',
+  );
+}
+
 function preparePrompt(campaignId) {
   const campaign = latestData?.Campaigns.find((item) => item.campaign_id === campaignId);
   if (!campaign) return;
   const rewards = latestData.Rewards.filter((item) => item.campaign_id === campaignId);
   const tasks = (latestData.Tasks || []).filter((task) => task.campaign_id === campaignId);
-  el.promptText.value = buildCampaignPrompt({ campaign, rewards, tasks, appUrl: appUrl() });
-  el.promptPanel.hidden = false;
-  setPromptStatus('文面を表示しました。内容を確認してからコピーしてください。');
-  el.promptPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.campaignSelect.value = campaignId;
+  showPrompt(
+    buildCampaignPrompt({ campaign, rewards, tasks, appUrl: appUrl() }),
+    'Full Prompt · Legacy',
+    '比較用の従来方式です。選択キャンペーンに関連する還元とタスクの詳細を全文に含みます。',
+  );
 }
 
 function showView(view) {
@@ -172,6 +211,9 @@ function clearData() {
   latestValidation = null;
   verifiedSpreadsheetId = '';
   latestData = null;
+  selectedTaskId = '';
+  el.campaignSelect.replaceChildren(new Option('指定しない（ホームから開始）', ''));
+  el.fullPromptButton.disabled = true;
   clearPrompt();
   el.schemaResults.replaceChildren();
   el.dashboardResults.replaceChildren();
@@ -444,7 +486,9 @@ function renderTaskAnomalies(container, analysis) {
 function selectTask(taskId) {
   const task = (latestData?.Tasks || []).find((item) => item.task_id === taskId);
   if (!task) return;
+  selectedTaskId = task.task_id;
   const campaign = latestData.Campaigns.find((item) => item.campaign_id === task.campaign_id);
+  if (campaign) el.campaignSelect.value = campaign.campaign_id;
   el.taskDetails.replaceChildren();
   el.taskDetails.hidden = false;
   const title = document.createElement('h3');
@@ -562,6 +606,12 @@ async function loadDashboard() {
   try {
     const data = await readWorkbookData({ spreadsheetId: id, token: accessToken, validation: latestValidation });
     latestData = data;
+    el.campaignSelect.replaceChildren(new Option('指定しない（ホームから開始）', ''));
+    for (const campaign of data.Campaigns) {
+      const option = new Option(campaign['キャンペーン名'] || campaign.campaign_id, campaign.campaign_id);
+      el.campaignSelect.add(option);
+    }
+    el.fullPromptButton.disabled = data.Campaigns.length === 0;
     renderSettingsData(data);
     el.navigation.hidden = false;
     showView('home');
@@ -628,6 +678,8 @@ function init() {
   });
   el.schemaButton.addEventListener('click', validateSchema);
   el.dashboardButton.addEventListener('click', loadDashboard);
+  el.bootstrapPromptButton.addEventListener('click', prepareBootstrapPrompt);
+  el.fullPromptButton.addEventListener('click', () => preparePrompt(el.campaignSelect.value));
   document.querySelector('#macrodroid-test-button').addEventListener('click', async () => {
     const status = document.querySelector('#macrodroid-test-status');
     status.dataset.tone = '';
@@ -705,7 +757,7 @@ function init() {
       return;
     }
     try {
-      await navigator.share({ title: 'ポイ活キャンペーンの相談', text: el.promptText.value });
+      await navigator.share({ title: 'ポイ活の相談', text: el.promptText.value });
       setPromptStatus('共有メニューを閉じました。共有先と会話への追加結果をご確認ください。', 'success');
     } catch (error) {
       if (error.name === 'AbortError') setPromptStatus('共有をキャンセルしました。');
@@ -743,6 +795,9 @@ function init() {
     verifiedSpreadsheetId = '';
     el.schemaResults.replaceChildren();
     latestData = null;
+    selectedTaskId = '';
+    el.campaignSelect.replaceChildren(new Option('指定しない（ホームから開始）', ''));
+    el.fullPromptButton.disabled = true;
     clearPrompt();
     el.dashboardResults.replaceChildren();
     el.dashboardButton.disabled = true;
