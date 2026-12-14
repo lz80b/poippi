@@ -1,10 +1,19 @@
 import { EXISTING_SCHEMA } from './schema-definition.js';
 import { readWorkbookData, validateWorkbookSchema } from './schema-validator.js';
 import { buildCampaignPrompt, parseAbsaLink } from './absa.js';
-import { loadSpreadsheetId, saveSpreadsheetId } from './storage.js';
+import {
+  loadAccessToken,
+  loadSpreadsheetId,
+  loadTokenPersistenceEnabled,
+  removeStoredAccessToken,
+  saveAccessToken,
+  saveSpreadsheetId,
+  setTokenPersistenceEnabled,
+} from './storage.js';
 
 const READ_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
 let accessToken = null;
+let accessTokenExpiresAt = 0;
 let tokenExpiryTimer = null;
 let tokenClient = null;
 let latestValidation = null;
@@ -24,6 +33,7 @@ const el = {
   promptPanel: document.querySelector('#prompt-panel'),
   promptText: document.querySelector('#prompt-text'),
   promptStatus: document.querySelector('#prompt-status'),
+  rememberToken: document.querySelector('#remember-token'),
   spreadsheetId: document.querySelector('#spreadsheet-id'),
   status: document.querySelector('#status'),
   indicator: document.querySelector('#auth-indicator'),
@@ -97,7 +107,9 @@ function handleLinkHash() {
 
 function setConnected(connected) {
   el.indicator.classList.toggle('connected', connected);
-  el.authLabel.textContent = connected ? '接続中 · トークンはメモリ内のみ' : '未接続';
+  el.authLabel.textContent = connected
+    ? (el.rememberToken.checked ? '接続中 · 有効期限まで保存' : '接続中 · トークンはメモリ内のみ')
+    : '未接続';
   el.authButton.hidden = connected;
   el.signoutButton.hidden = !connected;
   el.schemaButton.disabled = !connected;
@@ -118,10 +130,28 @@ function clearData() {
 
 function clearToken() {
   accessToken = null;
+  accessTokenExpiresAt = 0;
   if (tokenExpiryTimer) clearTimeout(tokenExpiryTimer);
   tokenExpiryTimer = null;
+  removeStoredAccessToken();
   clearData();
   setConnected(false);
+}
+
+function resumeWithToken() {
+  const stored = loadAccessToken();
+  if (!stored) return;
+  accessToken = stored.token;
+  accessTokenExpiresAt = stored.expiresAt;
+  tokenExpiryTimer = setTimeout(() => {
+    clearToken();
+    setStatus('保存した認可トークンの有効期限が切れました。再認可してください。', 'error');
+  }, Math.max(1, stored.expiresAt - Date.now()));
+  setConnected(true);
+  setStatus('有効な認可を復元しました。スキーマ照合とデータ読み込みを開始します。', 'success');
+  void (async () => {
+    if (await validateSchema()) await loadDashboard();
+  })();
 }
 
 function renderSchemaReport(result) {
@@ -341,6 +371,7 @@ async function loadDashboard() {
 
 function init() {
   el.spreadsheetId.value = loadSpreadsheetId();
+  el.rememberToken.checked = loadTokenPersistenceEnabled();
   handleLinkHash();
   window.addEventListener('hashchange', handleLinkHash);
   const clientId = window.POI_KATSU_CONFIG?.googleClientId;
@@ -364,7 +395,10 @@ function init() {
           return;
         }
         accessToken = response.access_token;
-        const expiryMs = Math.max(1, Number(response.expires_in || 3600) - 30) * 1000;
+        accessTokenExpiresAt = Date.now() + Math.max(1, Number(response.expires_in || 3600)) * 1000;
+        if (el.rememberToken.checked) saveAccessToken(accessToken, accessTokenExpiresAt);
+        else removeStoredAccessToken();
+        const expiryMs = Math.max(1, accessTokenExpiresAt - Date.now());
         tokenExpiryTimer = setTimeout(clearToken, expiryMs);
         setConnected(true);
         setStatus('認可されました。スキーマ照合とデータ読み込みを開始します。', 'success');
@@ -393,15 +427,60 @@ function init() {
     if (id) preparePrompt(id);
   });
   document.querySelector('#prompt-close').addEventListener('click', clearPrompt);
-  document.querySelector('#prompt-copy').addEventListener('click', async () => {
+  async function copyPrompt(closeAfterCopy = false) {
     try {
       await navigator.clipboard.writeText(el.promptText.value);
-      setPromptStatus('確認済みの文面をクリップボードへコピーしました。', 'success');
+      if (!closeAfterCopy) {
+        setPromptStatus('確認済みの文面をクリップボードへコピーしました。', 'success');
+        return;
+      }
+      setPromptStatus('コピーしました。アプリを閉じます。閉じなかった場合は手動で戻ってください。', 'success');
+      window.close();
+      setTimeout(() => {
+        if (!window.closed) setPromptStatus('コピー済みです。このタブを閉じられませんでした。手動でChatGPTへ戻ってください。', 'error');
+      }, 500);
     } catch {
       setPromptStatus('コピーできませんでした。文面を選択して手動でコピーしてください。', 'error');
       el.promptText.focus();
       el.promptText.select();
     }
+  }
+  document.querySelector('#prompt-copy').addEventListener('click', () => copyPrompt());
+  document.querySelector('#prompt-copy-close').addEventListener('click', () => copyPrompt(true));
+  document.querySelector('#prompt-share').addEventListener('click', async () => {
+    if (typeof navigator.share !== 'function') {
+      setPromptStatus('このブラウザはOS共有メニューに対応していません。コピー機能をご利用ください。', 'error');
+      return;
+    }
+    try {
+      await navigator.share({ title: 'ポイ活キャンペーンの相談', text: el.promptText.value });
+      setPromptStatus('共有メニューを閉じました。共有先と会話への追加結果をご確認ください。', 'success');
+    } catch (error) {
+      if (error.name === 'AbortError') setPromptStatus('共有をキャンセルしました。');
+      else setPromptStatus('共有メニューを開けませんでした。コピー機能をご利用ください。', 'error');
+    }
+  });
+  document.querySelector('#prompt-return').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = 'https://chatgpt.com/';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.click();
+    setPromptStatus('ChatGPT公式リンクを開きました。Androidではアプリが開く場合があります。元の会話や入力欄への引き渡しは行わないため、コピー機能で文面を渡してください。');
+  });
+  el.rememberToken.addEventListener('change', () => {
+    const enabled = setTokenPersistenceEnabled(el.rememberToken.checked);
+    if (!enabled) {
+      el.rememberToken.checked = false;
+      accessToken ? removeStoredAccessToken() : null;
+      setStatus('このブラウザでのトークン保持はOFFです。保存済みトークンを削除しました。');
+    } else if (accessToken) {
+      saveAccessToken(accessToken, accessTokenExpiresAt);
+      setStatus('トークンを現在の有効期限まで保存します。');
+    } else {
+      setStatus('次回のGoogle認可からトークンを有効期限まで保存します。');
+    }
+    setConnected(Boolean(accessToken));
   });
   el.spreadsheetId.addEventListener('input', () => {
     saveSpreadsheetId(el.spreadsheetId.value);
@@ -418,6 +497,7 @@ function init() {
     setSchemaStatus('Spreadsheet IDが変わりました。再度照合してください。');
     setDashboardStatus('先にスキーマ照合を実行してください。');
   });
+  resumeWithToken();
 }
 
 if (document.readyState === 'loading') {

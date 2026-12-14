@@ -9,7 +9,8 @@
 
 ## Data and security
 - Sheets access is read-only (`spreadsheets.readonly`). Do not implement write APIs or automatic application of AI proposals.
-- Keep OAuth access tokens in memory only. Never place credentials, tokens, personal data, real spreadsheet IDs, or production rows in tracked files, URLs, logs, screenshots, or fixtures.
+- Keep OAuth access tokens in memory by default. The user-approved personal-use experiment may persist a token and absolute expiry in localStorage only after an explicit opt-in; purge both on expiry, HTTP 401, explicit revoke, or when the option is disabled. Never place tokens in tracked files, URLs, logs, screenshots, or fixtures.
+- Treat opted-in localStorage tokens as readable by any JavaScript executing on the same origin. Do not recommend this mode for family rollout or general availability until that exposure and the readonly scope are re-evaluated.
 - Use text-only DOM insertion for spreadsheet values. Treat all sheet content as untrusted.
 - Use synthetic data for examples and tests. Validate any migration only against a copy of the workbook.
 - Keep browser configuration in a local ignored file with a tracked dummy example.

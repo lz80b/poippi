@@ -26,10 +26,14 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn("let accessToken = null", APP)
         self.assertNotIn("localStorage", APP + SCHEMA)
         self.assertIn("poippi.spreadsheetId", STORAGE)
-        self.assertNotIn("accessToken", STORAGE)
-        self.assertNotIn("token", STORAGE.lower())
+        self.assertIn("poippi.googleAccessToken", STORAGE)
+        self.assertIn("poippi.googleTokenExpiresAt", STORAGE)
+        self.assertIn("poippi.rememberGoogleToken", STORAGE)
+        self.assertIn("loadTokenPersistenceEnabled", STORAGE)
+        self.assertIn("removeStoredAccessToken", APP)
         self.assertNotIn("prompt: accessToken", APP)
         self.assertIn("requestAccessToken({ prompt: '' })", APP)
+        self.assertNotIn("localStorage", APP)
 
     def test_cell_values_are_only_inserted_as_text(self):
         self.assertIn("td.textContent =", APP)
@@ -57,11 +61,18 @@ class SafetyChecks(unittest.TestCase):
         self.assertNotIn('id="range"', HTML)
         self.assertIn('id="schema-button"', HTML)
         self.assertIn('id="dashboard-button"', HTML)
+        self.assertIn('id="remember-token"', HTML)
+        self.assertIn('id="prompt-share"', HTML)
+        self.assertIn('id="prompt-return"', HTML)
+        self.assertIn('id="prompt-copy-close"', HTML)
 
     def test_static_page_does_not_load_backend(self):
         self.assertIn("type=\"module\" src=\"src/app.js\"", HTML)
         self.assertNotIn("/api/", HTML + APP + SCHEMA)
         self.assertNotIn("innerHTML", HTML + APP + SCHEMA)
+        self.assertIn("navigator.share", APP)
+        self.assertIn("window.close()", APP)
+        self.assertIn("https://chatgpt.com/", APP)
 
 
 if __name__ == "__main__":

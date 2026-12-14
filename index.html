@@ -42,8 +42,12 @@
         </div>
 
         <div class="action-row">
-          <p>Spreadsheet IDはこのブラウザに保存されます。認可トークンと読込データは保存せず、再読込・新規タブではGoogle認可後に自動で再取得します。</p>
+          <p>Spreadsheet IDはこのブラウザに保存されます。認可トークンは初期設定ではタブのメモリ内だけです。</p>
         </div>
+        <label class="token-option" for="remember-token">
+          <input id="remember-token" type="checkbox" />
+          <span><strong>実験: OAuthトークンを有効期限までこのブラウザに保存</strong><small>有効な間は再認可を省略します。GitHub Pagesと同じオリジンで実行されるJavaScriptから読み取れるため、個人利用限定です。解除すると保存済みトークンを削除します。</small></span>
+        </label>
         <p id="status" class="status" role="status" aria-live="polite">設定を確認しています。</p>
       </section>
 
@@ -71,9 +75,16 @@
             <div><p class="step">04 / ABSA'N PROMPT</p><h3 id="prompt-title">AIに渡す文面を確認</h3></div>
             <button id="prompt-close" class="button button-light" type="button">閉じる</button>
           </div>
-          <p class="dashboard-explainer">選択したキャンペーンと関連する還元だけを含みます。内容を確認してからコピーし、利用者が選んだAIへ貼り付けてください。</p>
+          <p class="dashboard-explainer">選択したキャンペーンと関連する還元だけを含みます。Google Sheetsの値はボタン操作により共有先へ渡される場合があります。送信先を確認してください。</p>
           <textarea id="prompt-text" readonly rows="18" aria-label="AIに渡す文面"></textarea>
-          <div class="action-row"><p>アプリからAIへの送信は行いません。</p><button id="prompt-copy" class="button button-accent" type="button">確認してコピー</button></div>
+          <p class="experiment-label">EXPERIMENTAL · Android ChatGPTアプリ内ブラウザで比較してください。共有先の表示、既存会話への復帰、入力欄への反映はOS/ChatGPT側の動作に依存します。</p>
+          <div class="prompt-actions">
+            <button id="prompt-share" class="button button-accent" type="button">A · AIに共有</button>
+            <button id="prompt-return" class="button button-light" type="button">B · ChatGPTに戻る</button>
+            <button id="prompt-copy-close" class="button button-light" type="button">C · コピーして閉じる</button>
+            <button id="prompt-copy" class="button button-light" type="button">コピーのみ</button>
+          </div>
+          <p class="schema-note">BはChatGPT公式のWeb URLを開きます。本文や会話IDはURLに含めず、元の会話・入力欄へ引き渡しません。</p>
           <p id="prompt-status" class="status" role="status" aria-live="polite"></p>
         </section>
         <p class="schema-note">データはこのタブを閉じるか認可を解除すると破棄されます。Tasks / Conditions / Transactionsのタブ追加は行いません。</p>
