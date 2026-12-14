@@ -67,6 +67,10 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn('id="prompt-copy-close"', HTML)
         self.assertIn('id="macrodroid-test-button"', HTML)
         self.assertIn('id="macrodroid-test-status"', HTML)
+        self.assertIn('id="macrodroid-link-test"', HTML)
+        self.assertIn('href="http://127.0.0.1:8080/absan-test"', HTML)
+        self.assertIn('id="macrodroid-location-test"', HTML)
+        self.assertIn('id="macrodroid-window-test"', HTML)
         self.assertIn('data-view="schedule"', HTML)
         self.assertIn('id="task-details"', HTML)
         self.assertIn("TASKS_SCHEMA", SCHEMA)
@@ -83,6 +87,8 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn("fetch('http://127.0.0.1:8080/absan-test'", APP)
         self.assertIn("mode: 'no-cors'", APP)
         self.assertIn('起動成否は判定できません', APP)
+        self.assertIn("location.href = 'http://127.0.0.1:8080/absan-test'", APP)
+        self.assertIn("window.open('http://127.0.0.1:8080/absan-test')", APP)
         self.assertIn("https://chatgpt.com/", APP)
 
 

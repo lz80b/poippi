@@ -104,11 +104,12 @@ footer { display: flex; justify-content: space-between; padding: 25px 2px 40px; 
   .schema-list { grid-template-columns: 1fr; }
 }
 .dashboard { margin-top: 20px; padding: 28px 32px; background: var(--paper); border: 1px solid #dfe0d7; border-radius: 12px; box-shadow: 0 14px 40px #303d2510; }
-.macrodroid-test { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 24px; margin: 22px 0; padding: 19px 22px; border: 1px solid #cfd7c6; border-left: 4px solid #879967; border-radius: 8px; background: linear-gradient(115deg, #f3f5eb, #fbfaf4); }
+.macrodroid-test { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 10px 24px; margin: 22px 0; padding: 19px 22px; border: 1px solid #cfd7c6; border-left: 4px solid #879967; border-radius: 8px; background: linear-gradient(115deg, #f3f5eb, #fbfaf4); }
 .macrodroid-test h2 { margin: 4px 0 0; font-size: 16px; }
 .macrodroid-test .step { margin: 0; color: #6e7d54; }
-.macrodroid-test .schema-explainer { grid-column: 1; margin: 0; }
-.macrodroid-test .button { grid-column: 2; grid-row: 1 / span 2; }
+.macrodroid-test .schema-explainer { margin: 0; }
+.macrodroid-test-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.macrodroid-test-actions .button { width: 100%; text-decoration: none; }
 .macrodroid-test .status { grid-column: 1 / -1; margin: 0; }
 .primary-nav { position: sticky; top: 8px; z-index: 4; display: flex; gap: 6px; margin-top: 18px; padding: 7px; overflow-x: auto; border: 1px solid #d5d9cc; border-radius: 8px; background: #f8f8f2ee; backdrop-filter: blur(10px); }
 .primary-nav button { flex: 0 0 auto; min-height: 36px; padding: 0 13px; border: 0; border-radius: 5px; background: transparent; color: #63705e; font: 600 11px 'DM Sans','Noto Sans JP',sans-serif; cursor: pointer; }
@@ -158,8 +159,8 @@ footer { display: flex; justify-content: space-between; padding: 25px 2px 40px; 
 [hidden] { display: none !important; }
 @media (max-width: 700px) {
   .macrodroid-test { grid-template-columns: 1fr; padding: 18px; }
-  .macrodroid-test .button, .macrodroid-test .schema-explainer, .macrodroid-test .status { grid-column: 1; grid-row: auto; }
-  .macrodroid-test .button { width: 100%; }
+  .macrodroid-test-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .macrodroid-test .status { grid-column: 1; }
   .dashboard { padding: 22px 18px; }
   .dashboard-heading { align-items: flex-start; flex-direction: column; }
   .dashboard-heading .button { width: 100%; }

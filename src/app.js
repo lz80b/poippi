@@ -644,6 +644,17 @@ function init() {
       status.textContent = `fetchで例外が発生しました: ${error?.message || '詳細不明'}`;
     }
   });
+  document.querySelector('#macrodroid-location-test').addEventListener('click', () => {
+    location.href = 'http://127.0.0.1:8080/absan-test';
+  });
+  document.querySelector('#macrodroid-window-test').addEventListener('click', () => {
+    const opened = window.open('http://127.0.0.1:8080/absan-test');
+    const status = document.querySelector('#macrodroid-test-status');
+    status.dataset.tone = opened ? 'success' : 'error';
+    status.textContent = opened
+      ? '別ウィンドウを開く要求を送りました。MacroDroidの実行履歴で起動結果を確認してください。'
+      : '別ウィンドウを開けませんでした。ポップアップがブロックされた可能性があります。';
+  });
   el.navigation.addEventListener('click', (event) => {
     const button = event.target.closest('[data-view]');
     if (button) showView(button.dataset.view);

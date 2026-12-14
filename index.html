@@ -28,9 +28,14 @@
         <div>
           <p class="step">EXPERIMENT · DEVICE BRIDGE</p>
           <h2 id="macrodroid-title">MacroDroid連携テスト</h2>
-          <p class="schema-explainer">HTTPSページからローカルの起動URLへfetchします。no-corsのため、応答だけではマクロの起動を確認できません。</p>
+          <p class="schema-explainer">同じローカルURLを、fetchと3種類のブラウザ遷移で開きます。起動結果はMacroDroidの実行履歴で確認してください。</p>
         </div>
-        <button id="macrodroid-test-button" class="button button-dark" type="button">MacroDroidを試す</button>
+        <div class="macrodroid-test-actions" aria-label="起動方法の比較">
+          <button id="macrodroid-test-button" class="button button-light" type="button">fetch · no-cors</button>
+          <a id="macrodroid-link-test" class="button button-dark" href="http://127.0.0.1:8080/absan-test">A · リンク遷移</a>
+          <button id="macrodroid-location-test" class="button button-dark" type="button">B · location.href</button>
+          <button id="macrodroid-window-test" class="button button-dark" type="button">C · window.open</button>
+        </div>
         <p id="macrodroid-test-status" class="status" role="status" aria-live="polite">実機で起動結果を確認してください。</p>
       </section>
 
