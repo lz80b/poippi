@@ -24,6 +24,7 @@
         <p class="lead">あなたのGoogle Sheetsを外部の正データとして読み込みます。検証と表示はこのブラウザ内で行い、ブックには書き込みません。</p>
       </section>
 
+      <div id="settings-view">
       <section class="workspace" aria-labelledby="connect-title">
         <div class="section-heading">
           <div><p class="step">01 / CONNECT</p><h2 id="connect-title">接続設定</h2></div>
@@ -54,22 +55,37 @@
       <section class="schema-check" aria-labelledby="schema-title">
         <div class="section-heading">
           <div><p class="step">02 / SCHEMA CHECK</p><h2 id="schema-title">ブック構造を照合</h2></div>
-          <button id="schema-button" class="button button-dark" type="button" disabled>既存5タブを検証</button>
+          <button id="schema-button" class="button button-dark" type="button" disabled>ブック構造を検証</button>
         </div>
         <p class="schema-explainer">タブ情報、ヘッダー1行、代表数式セルだけを読み取ります。明細行は取得しません。</p>
         <p id="schema-status" class="status" role="status" aria-live="polite">Google認可後に実行できます。</p>
         <div id="schema-results" class="schema-results" aria-live="polite"></div>
-        <p class="schema-note">Rewardsの補助P:Qは照合対象外です。Tasks / Conditions / Transactionsは未登録のため、ここでは追加しません。</p>
+        <p class="schema-note">Rewardsの補助P:Qは照合対象外です。Tasksは任意タブとして検証・読取しますが、GHPから作成・書込はしません。</p>
       </section>
+      <section class="settings-data" aria-label="情報源">
+        <h2>情報源</h2>
+        <div id="settings-data-results"></div>
+      </section>
+      </div>
 
-      <section class="dashboard" aria-labelledby="dashboard-title">
+      <nav id="app-navigation" class="primary-nav" aria-label="メインナビゲーション" hidden>
+        <button type="button" data-view="home">ホーム</button>
+        <button type="button" data-view="campaigns">攻略</button>
+        <button type="button" data-view="schedule">予定</button>
+        <button type="button" data-view="rewards">着金</button>
+        <button type="button" data-view="payments">決済</button>
+        <button type="button" data-view="settings">設定</button>
+      </nav>
+
+      <section id="dashboard" class="dashboard" aria-labelledby="dashboard-title" hidden>
         <div class="section-heading dashboard-heading">
           <div><p class="step">03 / DASHBOARD</p><h2 id="dashboard-title">ポイ活ダッシュボード</h2></div>
           <button id="dashboard-button" class="button button-accent" type="button" disabled>データを読み込む <span aria-hidden="true">↗</span></button>
         </div>
-        <p class="dashboard-explainer">スキーマ照合後、既存5タブのデータ行をブラウザのメモリ内だけに読み込みます。金額は単位を分けて表示し、合算しません。</p>
+        <p class="dashboard-explainer">スキーマ照合後、既存タブと存在する場合はTasksのデータ行をブラウザのメモリ内だけに読み込みます。金額は単位を分けて表示し、合算しません。</p>
         <p id="dashboard-status" class="status" role="status" aria-live="polite">先にスキーマ照合を実行してください。</p>
         <div id="dashboard-results"></div>
+        <section id="task-details" class="task-details" aria-live="polite" hidden></section>
         <section id="prompt-panel" class="absa-panel" aria-labelledby="prompt-title" hidden>
           <div class="section-heading">
             <div><p class="step">04 / ABSA'N PROMPT</p><h3 id="prompt-title">AIに渡す文面を確認</h3></div>
@@ -87,7 +103,7 @@
           <p class="schema-note">BはChatGPT公式のWeb URLを開きます。本文や会話IDはURLに含めず、元の会話・入力欄へ引き渡しません。</p>
           <p id="prompt-status" class="status" role="status" aria-live="polite"></p>
         </section>
-        <p class="schema-note">データはこのタブを閉じるか認可を解除すると破棄されます。Tasks / Conditions / Transactionsのタブ追加は行いません。</p>
+        <p class="schema-note">データはこのタブを閉じるか認可を解除すると破棄されます。タスク状態や予定を含むGoogle Sheetsへの書込は行いません。</p>
       </section>
 
 

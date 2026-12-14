@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EXISTING_SCHEMA } from '../src/schema-definition.js';
+import { EXISTING_SCHEMA, TASKS_SCHEMA } from '../src/schema-definition.js';
 import { columnLabel, compareHeaders, normalizeFormula, quoteSheetName, readWorkbookData, validateWorkbookSchema } from '../src/schema-validator.js';
 
 function columnIndex(label) {
@@ -26,10 +26,11 @@ function formulaFromRange(range, alterFormula) {
   };
 }
 
-function makeFetch({ missingSheet = '', wrongHeader = false, wrongFormula = false } = {}) {
+function makeFetch({ missingSheet = '', wrongHeader = false, wrongFormula = false, includeTasks = false } = {}) {
   const calls = [];
+  const specs = includeTasks ? [...EXISTING_SCHEMA, TASKS_SCHEMA] : EXISTING_SCHEMA;
   const metadata = {
-    sheets: EXISTING_SCHEMA
+    sheets: specs
       .filter((spec) => spec.name !== missingSheet)
       .map((spec) => ({ properties: { title: spec.name, sheetId: spec.sheetId, gridProperties: { frozenRowCount: 1 } } })),
   };
@@ -39,7 +40,7 @@ function makeFetch({ missingSheet = '', wrongHeader = false, wrongFormula = fals
     if (options.headers.Authorization !== 'Bearer synthetic-token') throw new Error('missing auth header');
     if (url.pathname.endsWith('/values:batchGet')) {
       const valueRanges = url.searchParams.getAll('ranges').map((range) => {
-        const spec = EXISTING_SCHEMA.find((entry) => range.startsWith(`${quoteSheetName(entry.name)}!`));
+        const spec = specs.find((entry) => range.startsWith(`${quoteSheetName(entry.name)}!`));
         const values = [...spec.headers];
         if (wrongHeader && spec.name === 'Campaigns') values[0] = 'unexpected_id';
         return { range, values: [values] };
@@ -90,7 +91,7 @@ test('read-only validator confirms matching metadata, headers, frozen row, and f
   const { fetchImpl, calls } = makeFetch();
   const result = await validateWorkbookSchema({ spreadsheetId: 'synthetic-sheet-id-1234567890', token: 'synthetic-token', fetchImpl });
   assert.equal(result.valid, true);
-  assert.equal(result.reports.length, 5);
+  assert.equal(result.reports.length, 6);
   assert.equal(result.reports.reduce((count, report) => count + report.formulas.length, 0), 5);
 
   const headerCall = calls.find((call) => call.url.pathname.endsWith('/values:batchGet'));
@@ -109,6 +110,17 @@ test('validator reports schema differences and missing required sheets without r
   const missing = await validateWorkbookSchema({ spreadsheetId: 'synthetic-sheet-id-1234567890', token: 'synthetic-token', fetchImpl: makeFetch({ missingSheet: 'Rewards' }).fetchImpl });
   assert.equal(missing.reports.find((report) => report.name === 'Rewards').status, 'missing');
   assert.equal(missing.reports.find((report) => report.name === 'Campaigns').formulas[0].matches, true);
+});
+
+test('Tasks schema is optional for old books and validated when present', async () => {
+  const oldBook = await validateWorkbookSchema({ spreadsheetId: 'synthetic-sheet-id-1234567890', token: 'synthetic-token', fetchImpl: makeFetch().fetchImpl });
+  assert.equal(oldBook.valid, true);
+  assert.equal(oldBook.reports.find((report) => report.name === 'Tasks').status, 'optional-missing');
+
+  const withTasks = await validateWorkbookSchema({ spreadsheetId: 'synthetic-sheet-id-1234567890', token: 'synthetic-token', fetchImpl: makeFetch({ includeTasks: true }).fetchImpl });
+  assert.equal(withTasks.valid, true);
+  assert.equal(withTasks.reports.find((report) => report.name === 'Tasks').status, 'ok');
+  assert.equal(withTasks.unexpectedTabs.includes('Tasks'), false);
 });
 
 test('validator flags changed representative formulas without returning formula cell values', async () => {
@@ -154,4 +166,29 @@ test('dashboard loader reads bounded body ranges, skips blank IDs, and preserves
   assert.equal(data.Campaigns[0].campaign_id, 'synthetic-campaign-id');
   assert.equal(data.Campaigns[0]['目標利用額（円）'], '0');
   assert.equal(data.Rewards.length, 0);
+});
+
+test('dashboard loader reads Tasks only when the optional sheet passed schema validation', async () => {
+  const validation = await validateWorkbookSchema({
+    spreadsheetId: 'synthetic-sheet-id-1234567890', token: 'synthetic-token',
+    fetchImpl: makeFetch({ includeTasks: true }).fetchImpl,
+  });
+  let taskRange = '';
+  const fetchImpl = async (rawUrl) => {
+    const url = new URL(rawUrl);
+    const valueRanges = url.searchParams.getAll('ranges').map((range) => {
+      if (range.startsWith(`${quoteSheetName('Tasks')}!`)) {
+        taskRange = range;
+        const row = ['task-01', 'campaign-01', 'Synthetic task', '確認', '未着手', '2026-12-15', '', '', '', '', ''];
+        return { range, values: [row] };
+      }
+      return { range, values: [] };
+    });
+    return { ok: true, json: async () => ({ valueRanges }) };
+  };
+  const data = await readWorkbookData({ spreadsheetId: 'synthetic-sheet-id-1234567890', token: 'synthetic-token', validation, fetchImpl });
+  assert.match(taskRange, /Tasks'!A2:K/);
+  assert.equal(data.Tasks.length, 1);
+  assert.equal(data.Tasks[0].task_id, 'task-01');
+  assert.equal(data.Tasks[0].scheduled_date, '2026-12-15');
 });

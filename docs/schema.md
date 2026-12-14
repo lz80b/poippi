@@ -107,4 +107,24 @@
 
 ## MVP-1.1追加タブ
 
-Tasks / Conditions / Transactionsは実ブックに存在しない。handoffの論理モデルをもとに仕様案を作る対象で、既存ブックへ書き込まず、コピー上での移行リハーサル後に導入可否を判断する。
+## Tasks (optional, A:K)
+
+M2で読み取り専用の任意タブとして追加。旧ブックにTasksがなくても既存5タブの照合と表示を続行する。M2アプリはTasksタブを作成・移行せず、存在時だけヘッダーと行を検証・読取する。
+
+| 列 | ヘッダー | 備考 |
+|---|---|---|
+| A | task_id | 永続的一意ID。空欄行は無視 |
+| B | campaign_id | Campaigns.campaign_id参照 |
+| C | title | タスク名 |
+| D | task_type | 利用 / 設定 / 支払い / 確認 / 受取 / その他 |
+| E | status | 未着手 / 進行中 / 完了 / 保留 / 取消 |
+| F | scheduled_date | JST基準の予定日 |
+| G | deadline | JST基準の期限 |
+| H | depends_on | 先行task_id。複数はカンマ区切り |
+| I | completed_date | JST基準の完了日 |
+| J | notes | 根拠・未確認条件・補足 |
+| K | updated_at | 更新日時 |
+
+日付列は空欄を許容する。M2ではGHPからTasksを含む全タブへ書き込まない。本番ブックへのタブ追加や移行は別途コピーで検証する。
+
+Conditions / Transactionsは引き続き未実装・未登録。

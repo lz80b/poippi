@@ -7,8 +7,9 @@ GitHub Pages向けの静的アプリ。Google SheetsをBYOD (Bring Your Own Data
 1. `docs/GOOGLE_CLOUD_SETUP.md` の手順でGoogle Sheets APIとOAuth Web Clientを用意する。
 2. `cp config.example.js config.js` を実行し、`config.js` にClient IDを設定する。`config.js` はgitignore対象。
 3. `python3 -m http.server 8000` を実行し、`http://localhost:8000` を開く。
-4. Spreadsheet IDを入力してGoogle認可すると、既存5タブのスキーマ照合とデータ読込を自動実行する。Spreadsheet IDはブラウザprofileのlocalStorageへ保存する。個人利用実験として、チェックボックスで明示的に有効化した場合だけOAuthトークンと絶対有効期限も同じlocalStorageに保存し、有効なら再認可を省略する。トークンは同一オリジンJavaScriptから読み取れるため、家族展開・一般公開前にリスクを再評価する。
-5. キャンペーン行の「AI文面を確認」で対象Campaignと関連Rewardsだけを含むABSA'n Promptを表示する。「AIに共有」はOS共有メニュー、「ChatGPTに戻る」はChatGPT公式Web URL、「コピーして閉じる」はコピー後にwindow.close、「コピーのみ」は従来コピーを行う。最初の3つは実験機能で、ChatGPTへの既存会話復帰や入力欄のprefillは保証しない。PromptはURLに含めない。
+4. Spreadsheet IDを入力してGoogle認可すると、スキーマ照合とデータ読込を自動実行し、ホームを表示する。Tasksタブは任意で、旧ブックでは追加不要。IDはbrowser profileのlocalStorageへ保存する。個人利用実験として、明示的に有効化した場合だけOAuthトークンと絶対有効期限も保存し、有効なら再認可を省略する。
+5. ホームは期限超過、今日、7日以内、それ以降、日程未定のタスクをJSTで分類する。依存タスクの未完了、循環、存在しないIDは区別して示す。ナビゲーションはホーム・攻略・予定・着金・決済・設定。
+6. タスク選択で関連キャンペーン情報を表示する。ABSA'n Promptには選択キャンペーンのTasksとRewardsを含め、プレビューで範囲を確認できる。Linkは`open-campaign`、`open-task`、`open-home`を読み取り専用で処理する。GHPからの書込や本番ブックの移行は行わない。
 
 ## Checks
 

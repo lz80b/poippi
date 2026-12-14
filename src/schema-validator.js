@@ -1,4 +1,4 @@
-import { EXISTING_SCHEMA } from './schema-definition.js';
+import { EXISTING_SCHEMA, TASKS_SCHEMA } from './schema-definition.js';
 
 const API_ROOT = 'https://sheets.googleapis.com/v4/spreadsheets';
 const MAX_DASHBOARD_ROWS = 5000;
@@ -82,7 +82,8 @@ export async function validateWorkbookSchema({ spreadsheetId, token, fetchImpl =
   const metadata = await getJson(fetchImpl, metadataUrl, token);
   const actualSheets = metadata.sheets || [];
   const actualByName = new Map(actualSheets.map((sheet) => [sheet.properties?.title, sheet]));
-  const presentSpecs = EXISTING_SCHEMA.filter((spec) => actualByName.has(spec.name));
+  const allSpecs = [...EXISTING_SCHEMA, TASKS_SCHEMA];
+  const presentSpecs = allSpecs.filter((spec) => actualByName.has(spec.name));
 
   const headerParams = new URLSearchParams();
   headerParams.set('majorDimension', 'ROWS');
@@ -112,10 +113,15 @@ export async function validateWorkbookSchema({ spreadsheetId, token, fetchImpl =
     valuesByName.set(spec.name, headerPayload.valueRanges?.[index]?.values?.[0] || []);
   });
 
-  const reports = EXISTING_SCHEMA.map((spec) => {
+  const reports = allSpecs.map((spec) => {
     const actual = actualByName.get(spec.name);
     if (!actual) {
-      return { name: spec.name, status: 'missing', issues: ['タブが見つかりません。'], warnings: [], header: null, formulas: [] };
+      return {
+        name: spec.name,
+        status: spec.optional ? 'optional-missing' : 'missing',
+        issues: [spec.optional ? '任意タブです。旧ブック互換のためTasksなしで続行します。' : 'タブが見つかりません。'],
+        warnings: [], header: null, formulas: [], optional: Boolean(spec.optional),
+      };
     }
     const properties = actual.properties || {};
     const header = compareHeaders(spec.headers, valuesByName.get(spec.name));
@@ -123,8 +129,8 @@ export async function validateWorkbookSchema({ spreadsheetId, token, fetchImpl =
     const warnings = [];
     if (!header.matches) issues.push('ヘッダーが定義と一致しません。');
     const frozenRows = properties.gridProperties?.frozenRowCount || 0;
-    if (frozenRows !== spec.frozenRows) issues.push(`先頭固定行数が ${spec.frozenRows} ではありません。`);
-    if (properties.sheetId !== spec.sheetId) warnings.push(`sheetIdは参照値 ${spec.sheetId} と異なります (コピーでは変わることがあります)。`);
+    if (spec.frozenRows != null && frozenRows !== spec.frozenRows) issues.push(`先頭固定行数が ${spec.frozenRows} ではありません。`);
+    if (spec.sheetId != null && properties.sheetId !== spec.sheetId) warnings.push(`sheetIdは参照値 ${spec.sheetId} と異なります (コピーでは変わることがあります)。`);
     const formulas = Object.entries(spec.formulas).map(([cell, expected]) => {
       const actualFormula = readFormula(formulaPayload, spec.name, cell);
       const matches = normalizeFormula(actualFormula) === normalizeFormula(expected);
@@ -134,6 +140,7 @@ export async function validateWorkbookSchema({ spreadsheetId, token, fetchImpl =
     return {
       name: spec.name,
       status: issues.length ? 'mismatch' : 'ok',
+      optional: Boolean(spec.optional),
       sheetId: properties.sheetId,
       expectedSheetId: spec.sheetId,
       frozenRows,
@@ -149,10 +156,11 @@ export async function validateWorkbookSchema({ spreadsheetId, token, fetchImpl =
   });
 
   return {
-    valid: reports.every((report) => report.status === 'ok'),
+    valid: reports.filter((report) => !report.optional).every((report) => report.status === 'ok')
+      && reports.filter((report) => report.optional && report.status !== 'optional-missing').every((report) => report.status === 'ok'),
     reports,
-    unexpectedTabs: actualSheets.map((sheet) => sheet.properties?.title).filter((name) => name && !EXISTING_SCHEMA.some((spec) => spec.name === name)),
-    plannedSheets: ['Tasks', 'Conditions', 'Transactions'],
+    unexpectedTabs: actualSheets.map((sheet) => sheet.properties?.title).filter((name) => name && !allSpecs.some((spec) => spec.name === name)),
+    plannedSheets: ['Conditions', 'Transactions'],
   };
 }
 
@@ -160,7 +168,8 @@ export async function validateWorkbookSchema({ spreadsheetId, token, fetchImpl =
 export async function readWorkbookData({ spreadsheetId, token, validation, fetchImpl = fetch }) {
   if (!validation?.valid) throw new Error('先にスキーマ照合を完了してください。');
   const id = encodeURIComponent(spreadsheetId);
-  const specs = EXISTING_SCHEMA;
+  const hasTasks = validation.reports?.some((report) => report.name === TASKS_SCHEMA.name && report.status === 'ok');
+  const specs = hasTasks ? [...EXISTING_SCHEMA, TASKS_SCHEMA] : EXISTING_SCHEMA;
   const rangeEnds = new Map(validation.reports.map((report) => [report.name, Math.max(2, Math.min(report.gridRowCount || 1000, MAX_DASHBOARD_ROWS))]));
   const estimatedCells = specs.reduce((total, spec) => total + (rangeEnds.get(spec.name) - 1) * spec.headers.length, 0);
   if (estimatedCells > MAX_DASHBOARD_CELLS) throw new Error('対象範囲が大きいため一括表示を中止しました。取得範囲を小さくする必要があります。');
@@ -178,5 +187,6 @@ export async function readWorkbookData({ spreadsheetId, token, validation, fetch
       .map((row) => Object.fromEntries(spec.headers.map((header, column) => [header, row[column] ?? ''])))
       .filter((record) => String(record[spec.headers[0]] || '').trim() !== '');
   });
+  if (!hasTasks) data.Tasks = [];
   return data;
 }

@@ -104,6 +104,11 @@ footer { display: flex; justify-content: space-between; padding: 25px 2px 40px; 
   .schema-list { grid-template-columns: 1fr; }
 }
 .dashboard { margin-top: 20px; padding: 28px 32px; background: var(--paper); border: 1px solid #dfe0d7; border-radius: 12px; box-shadow: 0 14px 40px #303d2510; }
+.primary-nav { position: sticky; top: 8px; z-index: 4; display: flex; gap: 6px; margin-top: 18px; padding: 7px; overflow-x: auto; border: 1px solid #d5d9cc; border-radius: 8px; background: #f8f8f2ee; backdrop-filter: blur(10px); }
+.primary-nav button { flex: 0 0 auto; min-height: 36px; padding: 0 13px; border: 0; border-radius: 5px; background: transparent; color: #63705e; font: 600 11px 'DM Sans','Noto Sans JP',sans-serif; cursor: pointer; }
+.primary-nav button.is-active { background: #2b3828; color: #fffef7; }
+.settings-data { margin-top: 18px; padding: 20px 24px; border: 1px solid #dfe0d7; border-radius: 10px; background: #f9f8f0; }
+.settings-data h2 { margin: 0; font-size: 16px; }
 .dashboard-heading { align-items: center; }
 .dashboard-explainer { margin: 15px 0 0; color: #737c71; font-size: 11px; line-height: 1.8; }
 .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 24px; }
@@ -112,6 +117,24 @@ footer { display: flex; justify-content: space-between; padding: 25px 2px 40px; 
 .metric-card span { color: #697369; font-size: 10px; }
 .dashboard-table-section { margin-top: 23px; }
 .dashboard-table-section h3 { margin: 0 0 10px; font-size: 14px; }
+.task-bucket { margin-top: 22px; }
+.task-bucket h3 { margin: 0 0 10px; font-size: 14px; }
+.task-card { margin-top: 7px; padding: 10px 13px; border: 1px solid #e0e2d9; border-left: 3px solid #91a86d; border-radius: 6px; background: #fffefa; }
+.task-card.task-blocked { border-left-color: #d0a342; background: #fcf8eb; }
+.task-card.task-hold { border-left-color: #89958e; background: #f2f4f1; }
+.task-card.task-anomaly { border-left-color: #b85d4c; background: #fcf2ee; }
+.task-open { display: grid; width: 100%; gap: 5px; padding: 3px 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.task-open strong { font-size: 12px; }
+.task-open span { color: #737c71; font-size: 10px; }
+.task-blocker { margin: 8px 0 0; color: #84672c; font-size: 10px; }
+.task-anomalies { margin-top: 24px; padding: 14px 16px; border: 1px solid #d9aaa0; border-radius: 7px; background: #fcf2ee; color: #87483d; }
+.task-anomalies h3 { margin: 0 0 8px; font-size: 13px; }
+.task-anomalies ul { margin: 0; padding-left: 18px; font-size: 10px; line-height: 1.8; }
+.task-details { margin-top: 20px; padding: 18px; border: 1px solid #cbd5ba; border-radius: 8px; background: #f4f7ec; }
+.task-details h3 { margin: 0 0 10px; font-size: 16px; }
+.task-details h4 { margin: 18px 0 7px; font-size: 12px; }
+.task-details p { white-space: pre-wrap; overflow-wrap: anywhere; color: #596257; font-size: 11px; line-height: 1.7; }
+.task-closed .task-open { margin-top: 7px; padding: 10px 12px; border: 1px solid #e0e2d9; border-radius: 5px; background: #f5f5ef; }
 .dashboard-table-section .table-wrap { max-height: 380px; background: #fffefa; }
 .dashboard table { min-width: 760px; }
 .dashboard th { position: sticky; top: 0; z-index: 1; padding: 10px 11px; border-right: 1px solid #dfe4d6; border-bottom: 1px solid #d5dacd; background: #eef2e6; color: #34442b; font-size: 10px; font-weight: 600; text-align: left; white-space: nowrap; }

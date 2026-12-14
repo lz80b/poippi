@@ -4,9 +4,9 @@
 
 ## ABSA'n Prompt (Browser → AI)
 
-1. 利用者がCampaignsの対象行で「AI文面を確認」を選ぶ。
-2. アプリは対象Campaignと同じcampaign_idに紐づくRewardsだけから文面を作る。
-3. Spreadsheet ID、OAuthトークン、無関係なキャンペーン、Rewardsの自由記述備考は含めない。
+1. 利用者がCampaignsの対象行、またはタスク詳細から「AI文面を確認」を選ぶ。
+2. アプリは選択Campaign、同じcampaign_idに紐づくRewardsとTasksだけから文面を作る。
+3. Spreadsheet ID、OAuthトークン、無関係なキャンペーン/タスク、Rewardsの自由記述備考は含めない。
 4. 生成文面を画面に全て表示する。個人利用実験として「AIに共有」「ChatGPTに戻る」「コピーして閉じる」「コピーのみ」の4操作を提供する。共有先へpromptが渡るのは利用者がOS共有メニューから送信先を選んだ場合だけ。
 5. 「ChatGPTに戻る」はOpenAI管理ドメインがAndroid App Linksで`com.openai.chatgpt`に関連付けた`https://chatgpt.com/`を開く。特定会話の復元や入力欄への本文引き渡しは行わず、ChatGPT側の公式に確認できるschemeも未確認のため実験扱いとする。
 6. 「コピーして閉じる」はコピー後に`window.close()`を試す。ブラウザが閉じることを拒否した場合は、利用者が手動でChatGPTへ戻る。
@@ -19,14 +19,16 @@ v1で対応するactionは画面移動のみ。
 
 ```text
 <APP_BASE_URL>#absa=1&action=open-campaign&campaign_id=<URL-encoded-campaign-id>
+<APP_BASE_URL>#absa=1&action=open-task&task_id=<URL-encoded-task-id>
+<APP_BASE_URL>#absa=1&action=open-home
 ```
 
 - 利用者がリンクを開くと、ブラウザはhashを解析してcampaign_idをメモリ内に保持し、URL hashを消す。初期URLと`hashchange`の両方を処理する。
-- 同一タブで読込済みなら、再認可や再取得をせず対象行へ直接移動する。未認可・未読込ならcampaign_idをメモリ内に保持し、利用者が認可した後に自動でスキーマ照合と読込を行って対象行へ移動する。移動は読み取り専用で、確認操作を挟まない。
+- `open-campaign`と`open-task`は、同一タブで読込済みなら対象行/タスクへ直接移動する。未認可・未読込ならIDをメモリ内に保持し、利用者が認可した後に自動で照合と読込を行って移動する。`open-home`はホーム画面を表示する。いずれも読み取り専用で、確認操作を挟まない。
 - Spreadsheet IDはブラウザの`localStorage`へ保存する。OAuthトークンと絶対有効期限の保存は初期OFFで、個人利用者が明示的に有効にした場合のみ行う。有効な保存済みトークンがあれば認可を省略して照合・読込し、Linkの対象行へ移動する。期限切れ、HTTP 401、認可解除、保持設定OFFで保存済みトークンを削除する。`prompt: ''`で不要な同意画面の強制表示を避ける。
 - localStorageは同一オリジンJavaScriptから読めるため、トークン保持実験は個人利用限定。家族展開・一般公開前に脅威とreadonly権限範囲を再評価する。
 - Android ChatGPTの共有メニュー表示、既存会話を選べるか、入力欄へ渡るか、ChatGPTリンクから元会話へ戻れるかは実機で個別確認する。ChatGPTのApp Links関連付けは確認済みだが、受け渡し動作は保証しない。
-- 未対応version/action、見つからないIDは説明だけ表示する。
+- 未対応version/action、見つからないID、Tasksタブがない場合の`open-task`は説明だけ表示する。
 - Spreadsheet ID、セル値、金額、個人情報をURLに入れない。
 - Sheetへの書き込み、削除、状態変更を表すactionは受け付けない。AIの変更案は人が差分確認し、既存手順で手動適用する。
 

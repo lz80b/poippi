@@ -45,4 +45,16 @@ export const EXISTING_SCHEMA = [
   },
 ];
 
-export const PLANNED_SHEETS = ['Tasks', 'Conditions', 'Transactions'];
+export const PLANNED_SHEETS = ['Conditions', 'Transactions'];
+
+export const TASKS_SCHEMA = {
+  name: 'Tasks', sheetId: null, range: 'A:K', frozenRows: null,
+  optional: true,
+  headers: ['task_id', 'campaign_id', 'title', 'task_type', 'status', 'scheduled_date', 'deadline', 'depends_on', 'completed_date', 'notes', 'updated_at'],
+  dateColumns: ['F', 'G', 'I', 'K'],
+  enums: {
+    task_type: ['利用', '設定', '支払い', '確認', '受取', 'その他'],
+    status: ['未着手', '進行中', '完了', '保留', '取消'],
+  },
+  formulas: {},
+};

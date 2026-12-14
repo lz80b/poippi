@@ -25,16 +25,18 @@
 
 ## フェーズと完了条件
 
-進捗: フェーズ1〜4は完了し、利用者がread-only実ブック接続・スキーマ照合を確認済み。新UIのLink/Promptは合成データテスト済みで、実ブック回帰は未確認。フェーズ5は既存5タブのメモリ内ダッシュボードまで実装済み。Tasks / Conditions / Transactionsの物理列・コピー移行検証は未完了。フェーズ6〜7は実装済み。フェーズ8のNode/Python検査とGitHub Actions Pages workflowは成功し、`https://lz80b.github.io/poippi/`へ公開済み。残作業はOAuth Clientの公開originをCloud Consoleで確認すること。
+2026-12-15 M2追記: TasksのA:Kスキーマ、optionalなread-only検証/読取、JSTホーム分類、依存関係異常表示、ナビゲーション、open-task/open-home、関連Tasksを含むPromptを実装。旧5タブブック互換を維持する。Tasksの本番追加・移行と書込はしない。
+
+進捗: MVP-1.1のフェーズ1〜8は公開済み。M2は実装済みで、自動テストとPages用合成設定ビルドを確認済み。GitHub Pages公開後、Android実機でのM2表示確認は利用者側で行う。実ブックにTasksを追加する場合はコピー上の移行検証を先に行う。
 
 1. ハンドオフ・既存資料をレビューし、矛盾と未確認事項を記録する。完了: 本書のレビュー節と質問を更新。
 2. `AGENTS.md` と本計画を作成。完了: リポジトリでのセキュリティ・データ保護規則を明記。
 3. 静的GIS OAuth + Sheets APIの最小PoC。完了: ダミー設定で起動でき、利用者操作によるreadonly認可、指定範囲の取得、メモリ内のみのトークン、テキスト表示、エラー/解除を実装。
 4. 実データ接続確認。完了: 利用者がCloud設定し、本人が認可した後、実ブック内容を記録せず接続と列構造を確認し、匿名化スキーマ台帳を作る。
-5. データモデル拡張とダッシュボード。既存5タブの読み取り専用表示は実装済み。Tasks / Conditions / Transactionsは論理モデル案まで。実ブックにない追加タブの作成・表示はコピー上で物理列を検証するまで保留。
-6. ABSA'n Link / Prompt。実装済み: Promptは対象Campaignと関連Rewardsの許可リスト項目だけを画面プレビューし、利用者操作後にコピーする。Linkはバージョンと画面移動actionだけを受け付け、hashを消してからデータを読み、対象表示前に利用者の確認を求める。操作案は自動適用しない。
+5. データモデル拡張とダッシュボード。既存5タブに加えTasksをoptional read-onlyとして実装。旧ブックはTasksなしで動作する。Conditions / Transactionsは未実装。
+6. ABSA'n Link / Prompt。open-campaign/open-task/open-homeをread-only画面移動として実装。Promptは対象Campaignと関連Rewards/Tasksをプレビューする。
 7. AI側起動プロンプト改訂。実装済み: BYODの出典、データ/指示境界、画面移動契約、計算境界、書き込み禁止を`docs/AI_START_PROMPT.md`へ記載。
-8. テストとGitHub Pages。Nodeテスト、Python安全性検査、GitHub Actions build/deployは成功。`https://lz80b.github.io/poippi/`で公開ページの表示を確認済み。OAuth認可は公開originをCloud Consoleへ追加後に確認する。
+8. テストとGitHub Pages。NodeテストとPython安全性検査は成功。Pages用ビルドは合成Client IDで一時ディレクトリ上に成功。M2公開後にGitHub Actions build/deployと公開ページを確認する。OAuth認可は公開originをCloud Consoleへ追加後に確認する。
 
 ## BYOD運用ルール
 

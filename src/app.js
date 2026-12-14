@@ -1,6 +1,6 @@
-import { EXISTING_SCHEMA } from './schema-definition.js';
 import { readWorkbookData, validateWorkbookSchema } from './schema-validator.js';
 import { buildCampaignPrompt, parseAbsaLink } from './absa.js';
+import { analyzeTasks } from './tasks.js';
 import {
   loadAccessToken,
   loadSpreadsheetId,
@@ -20,6 +20,8 @@ let latestValidation = null;
 let verifiedSpreadsheetId = '';
 let latestData = null;
 let pendingCampaignId = '';
+let pendingTaskId = '';
+let currentView = 'home';
 
 const el = {
   authButton: document.querySelector('#auth-button'),
@@ -30,6 +32,11 @@ const el = {
   schemaResults: document.querySelector('#schema-results'),
   dashboardStatus: document.querySelector('#dashboard-status'),
   dashboardResults: document.querySelector('#dashboard-results'),
+  dashboard: document.querySelector('#dashboard'),
+  settingsView: document.querySelector('#settings-view'),
+  settingsDataResults: document.querySelector('#settings-data-results'),
+  navigation: document.querySelector('#app-navigation'),
+  taskDetails: document.querySelector('#task-details'),
   promptPanel: document.querySelector('#prompt-panel'),
   promptText: document.querySelector('#prompt-text'),
   promptStatus: document.querySelector('#prompt-status'),
@@ -74,13 +81,28 @@ function preparePrompt(campaignId) {
   const campaign = latestData?.Campaigns.find((item) => item.campaign_id === campaignId);
   if (!campaign) return;
   const rewards = latestData.Rewards.filter((item) => item.campaign_id === campaignId);
-  el.promptText.value = buildCampaignPrompt({ campaign, rewards, appUrl: appUrl() });
+  const tasks = (latestData.Tasks || []).filter((task) => task.campaign_id === campaignId);
+  el.promptText.value = buildCampaignPrompt({ campaign, rewards, tasks, appUrl: appUrl() });
   el.promptPanel.hidden = false;
   setPromptStatus('文面を表示しました。内容を確認してからコピーしてください。');
   el.promptPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function showView(view) {
+  currentView = view;
+  const isSettings = view === 'settings';
+  el.settingsView.hidden = !isSettings;
+  el.dashboard.hidden = isSettings;
+  for (const button of el.navigation.querySelectorAll('[data-view]')) {
+    const active = button.dataset.view === view;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-current', active ? 'page' : 'false');
+  }
+  if (!isSettings && latestData) renderDashboard(latestData);
+}
+
 function focusCampaign(campaignId) {
+  showView('campaigns');
   const row = [...el.dashboardResults.querySelectorAll('[data-campaign-id]')].find((item) => item.dataset.campaignId === campaignId);
   if (!row) {
     setStatus('ABSA\'n LinkのキャンペーンIDは、読み込んだブック内にありませんでした。', 'error');
@@ -93,16 +115,46 @@ function focusCampaign(campaignId) {
   return true;
 }
 
+function focusTask(taskId) {
+  showView('schedule');
+  const row = [...el.dashboardResults.querySelectorAll('[data-task-id]')].find((item) => item.dataset.taskId === taskId);
+  if (!row) {
+    setStatus('ABSA\'n LinkのタスクIDは、読み込んだTasksタブにありませんでした。', 'error');
+    return false;
+  }
+  selectTask(taskId);
+  row.classList.add('link-target');
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => row.classList.remove('link-target'), 2400);
+  pendingTaskId = '';
+  return true;
+}
+
+function finishPendingLink() {
+  if (pendingCampaignId) focusCampaign(pendingCampaignId);
+  else if (pendingTaskId) focusTask(pendingTaskId);
+  else showView(currentView || 'home');
+}
+
 function handleLinkHash() {
   const link = parseAbsaLink(location.hash);
   if (!link) return;
   history.replaceState(null, '', `${location.pathname}${location.search}`);
-  if (link.version !== '1' || link.action !== 'open-campaign' || !link.campaignId || link.extraParameters.length) {
+  const validCampaign = link.action === 'open-campaign' && link.campaignId && !link.taskId;
+  const validTask = link.action === 'open-task' && link.taskId && !link.campaignId;
+  const validHome = link.action === 'open-home' && !link.campaignId && !link.taskId;
+  if (link.version !== '1' || !(validCampaign || validTask || validHome) || link.extraParameters.length) {
     setStatus('未対応または不正なABSA\'n Linkです。ブックや画面の状態は変更していません。', 'error');
     return;
   }
-  pendingCampaignId = link.campaignId;
-  if (latestData) focusCampaign(pendingCampaignId);
+  pendingCampaignId = validCampaign ? link.campaignId : '';
+  pendingTaskId = validTask ? link.taskId : '';
+  if (validHome) {
+    pendingCampaignId = '';
+    pendingTaskId = '';
+    if (latestData) showView('home');
+    else currentView = 'home';
+  } else if (latestData) finishPendingLink();
 }
 
 function setConnected(connected) {
@@ -123,6 +175,12 @@ function clearData() {
   clearPrompt();
   el.schemaResults.replaceChildren();
   el.dashboardResults.replaceChildren();
+  el.settingsDataResults.replaceChildren();
+  el.navigation.hidden = true;
+  el.taskDetails.hidden = true;
+  currentView = 'settings';
+  el.settingsView.hidden = false;
+  el.dashboard.hidden = true;
   el.dashboardButton.disabled = true;
   setSchemaStatus('Google認可後に実行できます。');
   setDashboardStatus('先にスキーマ照合を実行してください。');
@@ -156,11 +214,11 @@ function resumeWithToken() {
 
 function renderSchemaReport(result) {
   el.schemaResults.replaceChildren();
-  const matched = result.reports.filter((report) => report.status === 'ok').length;
+  const matched = result.reports.filter((report) => report.status === 'ok' && !report.optional).length;
   const summary = document.createElement('p');
   summary.className = `schema-summary ${result.valid ? 'is-valid' : 'has-issues'}`;
   summary.textContent = result.valid
-    ? `既存${matched}タブのヘッダー、固定行、代表数式が一致しました。`
+    ? `既存5タブのスキーマが一致しました。Tasksは${result.reports.find((report) => report.name === 'Tasks')?.status === 'ok' ? '検証済み' : '未追加 (旧ブック互換)' }です。`
     : `既存5タブ中 ${matched} タブが一致。要確認項目があります。`;
   el.schemaResults.append(summary);
 
@@ -170,10 +228,10 @@ function renderSchemaReport(result) {
     const item = document.createElement('li');
     item.className = `schema-item ${report.status}`;
     const title = document.createElement('h3');
-    const state = report.status === 'ok' ? '一致' : report.status === 'missing' ? '未検出' : '要確認';
+    const state = report.status === 'ok' ? '一致' : report.status === 'optional-missing' ? '任意・未追加' : report.status === 'missing' ? '未検出' : '要確認';
     title.textContent = `${report.name} · ${state}`;
     item.append(title);
-    if (report.status !== 'missing') {
+    if (report.status !== 'missing' && report.status !== 'optional-missing') {
       const formulasMatched = report.formulas.filter((formula) => formula.matches).length;
       const details = document.createElement('p');
       details.textContent = `sheetId ${report.sheetId} · ヘッダー ${report.actualHeaderCount}/${report.expectedHeaderCount} · 固定行 ${report.frozenRows} · 数式 ${formulasMatched}/${report.formulas.length}`;
@@ -296,54 +354,202 @@ function appendTable(container, title, headers, records, project) {
   container.append(section);
 }
 
+function taskAvailabilityLabel(task) {
+  if (task.status === '完了') return '完了';
+  if (task.status === '取消') return '取消';
+  if (task._availability === 'anomaly') return 'データ要確認';
+  if (task._availability === 'blocked') return '先行タスク待ち';
+  if (task._availability === 'hold') return '保留中';
+  return '実行可能';
+}
+
+function appendTaskBuckets(container, analysis, compact = false) {
+  const definitions = [
+    ['overdue', '期限超過タスク'], ['today', '今日やること'], ['next7', '今後7日間'],
+    ['later', 'それ以降の予定'], ['unscheduled', '日程未定のタスク'],
+  ];
+  for (const [key, title] of definitions) {
+    const section = document.createElement('section');
+    section.className = 'task-bucket';
+    const heading = document.createElement('h3');
+    heading.textContent = `${title} · ${analysis.buckets[key].length}`;
+    section.append(heading);
+    if (!analysis.buckets[key].length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty-note';
+      empty.textContent = '該当タスクはありません。';
+      section.append(empty);
+    }
+    for (const task of analysis.buckets[key]) {
+      const card = document.createElement('article');
+      card.className = `task-card task-${task._availability}`;
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'task-open';
+      open.dataset.action = 'task-open';
+      open.dataset.taskId = task._id;
+      const titleNode = document.createElement('strong');
+      titleNode.textContent = task.title || 'タイトル未入力';
+      const meta = document.createElement('span');
+      meta.textContent = `${task.scheduled_date || '日程未定'}${task.deadline ? ` · 期限 ${task.deadline}` : ''} · ${taskAvailabilityLabel(task)}`;
+      open.append(titleNode, meta);
+      card.append(open);
+      if (!compact && task._blockers.length) {
+        const blocker = document.createElement('p');
+        blocker.className = 'task-blocker';
+        blocker.textContent = `先行タスク: ${task._blockers.map((item) => item.title || item.task_id).join('、')}`;
+        card.append(blocker);
+      }
+      section.append(card);
+    }
+    container.append(section);
+  }
+}
+
+function appendClosedTasks(container, tasks) {
+  const closed = tasks.filter((task) => ['完了', '取消'].includes(task.status));
+  const section = document.createElement('section');
+  section.className = 'task-bucket task-closed';
+  const heading = document.createElement('h3');
+  heading.textContent = `完了・取消 · ${closed.length}`;
+  section.append(heading);
+  for (const task of closed) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'task-open';
+    button.dataset.action = 'task-open';
+    button.dataset.taskId = task.task_id;
+    button.textContent = `${task.title || 'タイトル未入力'} · ${task.status}`;
+    section.append(button);
+  }
+  container.append(section);
+}
+
+function renderTaskAnomalies(container, analysis) {
+  if (!analysis.anomalies.length) return;
+  const section = document.createElement('section');
+  section.className = 'task-anomalies';
+  const heading = document.createElement('h3');
+  heading.textContent = `データ異常 · ${analysis.anomalies.length}`;
+  const list = document.createElement('ul');
+  for (const anomaly of analysis.anomalies) {
+    const item = document.createElement('li');
+    item.textContent = anomaly.message;
+    list.append(item);
+  }
+  section.append(heading, list);
+  container.append(section);
+}
+
+function selectTask(taskId) {
+  const task = (latestData?.Tasks || []).find((item) => item.task_id === taskId);
+  if (!task) return;
+  const campaign = latestData.Campaigns.find((item) => item.campaign_id === task.campaign_id);
+  el.taskDetails.replaceChildren();
+  el.taskDetails.hidden = false;
+  const title = document.createElement('h3');
+  title.textContent = task.title || 'タスク';
+  const status = document.createElement('p');
+  status.textContent = `${task.task_type || '種別未設定'} · ${task.status || '状態未設定'} · ${taskAvailabilityLabel(task)}`;
+  el.taskDetails.append(title, status);
+  if (task.notes) {
+    const notes = document.createElement('p');
+    notes.textContent = `補足: ${task.notes}`;
+    el.taskDetails.append(notes);
+  }
+  if (campaign) {
+    const campaignHeading = document.createElement('h4');
+    campaignHeading.textContent = `関連キャンペーン: ${campaign['キャンペーン名'] || campaign.campaign_id}`;
+    const strategy = document.createElement('p');
+    strategy.textContent = campaign['条件・攻略手順'] || '攻略条件の記録はありません。';
+    const next = document.createElement('p');
+    next.textContent = `次のアクション: ${campaign['次のアクション'] || '未設定'}`;
+    const prompt = document.createElement('button');
+    prompt.type = 'button';
+    prompt.className = 'button button-light';
+    prompt.dataset.action = 'task-prompt';
+    prompt.dataset.campaignId = campaign.campaign_id;
+    prompt.textContent = 'このキャンペーンのABSA\'n Promptを確認';
+    el.taskDetails.append(campaignHeading, strategy, next, prompt);
+  } else {
+    const missing = document.createElement('p');
+    missing.textContent = '関連キャンペーンが見つかりません。データ参照を確認してください。';
+    el.taskDetails.append(missing);
+  }
+  el.taskDetails.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 function renderDashboard(data) {
   el.dashboardResults.replaceChildren();
-  const campaigns = data.Campaigns;
-  const rewards = data.Rewards;
-  const activeCampaigns = campaigns.filter((record) => ['攻略予定', '攻略中', '条件達成', '付与待ち'].includes(record['攻略状態'])).length;
-  const followUpRewards = rewards.filter((record) => !['受領確認', '取消'].includes(record['照合状態（自動）'])).length;
-  const metrics = document.createElement('div');
-  metrics.className = 'metric-grid';
-  for (const [value, label] of [
-    [String(activeCampaigns), '進行中キャンペーン'],
-    [String(followUpRewards), '要確認の還元'],
-    [String(data.PaymentMethods.length), '決済手段'],
-    [String(data.ChargeRoutes.length), 'チャージ経路'],
-  ]) {
-    const card = document.createElement('div');
-    card.className = 'metric-card';
-    const number = document.createElement('strong');
-    number.textContent = value;
-    const caption = document.createElement('span');
-    caption.textContent = label;
-    card.append(number, caption);
-    metrics.append(card);
+  const analysis = analyzeTasks(data.Tasks || [], data.Campaigns || []);
+  if (currentView === 'home') {
+    const intro = document.createElement('p');
+    intro.className = 'dashboard-explainer';
+    intro.textContent = `今日: ${analysis.today} (JST) · タスクを選ぶと攻略情報を表示します。`;
+    el.dashboardResults.append(intro);
+    appendTaskBuckets(el.dashboardResults, analysis, true);
+    renderTaskAnomalies(el.dashboardResults, analysis);
+    return;
   }
-  el.dashboardResults.append(metrics);
+  if (currentView === 'schedule') {
+    el.taskDetails.hidden = true;
+    if (!data.Tasks?.length && !latestValidation?.reports?.some((report) => report.name === 'Tasks' && report.status === 'ok')) {
+      const note = document.createElement('p');
+      note.className = 'empty-note';
+      note.textContent = 'このブックにはTasksタブがありません。既存機能はそのまま利用できます。';
+      el.dashboardResults.append(note);
+      return;
+    }
+    appendTaskBuckets(el.dashboardResults, analysis);
+    appendClosedTasks(el.dashboardResults, data.Tasks || []);
+    renderTaskAnomalies(el.dashboardResults, analysis);
+    return;
+  }
+  if (currentView === 'campaigns') {
+    const campaignNameById = new Map(data.Campaigns.map((record) => [record.campaign_id, record['キャンペーン名']]));
+    const activeCampaigns = data.Campaigns.filter((record) => ['攻略予定', '攻略中', '条件達成', '付与待ち'].includes(record['攻略状態'])).length;
+    const metrics = document.createElement('div');
+    metrics.className = 'metric-grid';
+    for (const [value, label] of [[String(activeCampaigns), '進行中キャンペーン'], [String(data.Campaigns.length), '全キャンペーン']]) {
+      const card = document.createElement('div');
+      card.className = 'metric-card';
+      const number = document.createElement('strong');
+      number.textContent = value;
+      const caption = document.createElement('span');
+      caption.textContent = label;
+      card.append(number, caption);
+      metrics.append(card);
+    }
+    el.dashboardResults.append(metrics);
+    appendTable(el.dashboardResults, 'Campaigns', ['キャンペーン', '状態', 'エントリー', '利用期限', '目標額', '確認済対象額', '残り必要額', '残り還元枠', '次のアクション', 'AI連携'], data.Campaigns, (record) => [
+      record['キャンペーン名'] || '名称未入力', record['攻略状態'], record['エントリー'], record['利用期限'], record['目標利用額（円）'], record['確認済対象額（円）'], record['残り必要額（自動）'], record['残り還元枠（自動）'], record['次のアクション'],
+    ]);
+    return;
+  }
+  if (currentView === 'rewards') {
+    const campaignNameById = new Map(data.Campaigns.map((record) => [record.campaign_id, record['キャンペーン名']]));
+    appendTable(el.dashboardResults, 'Rewards', ['キャンペーン', '付与先', '単位', '見込額', '見込区分', '受領額', '受領日', '未受領差額', '照合状態'], data.Rewards, (record) => [
+      campaignNameById.get(record.campaign_id) || '参照先未確認', record['付与先'], record['単位'], record['見込額'], record['見込区分'], record['受領額'], record['受領日'], record['未受領差額（自動）'], record['照合状態（自動）'],
+    ]);
+    return;
+  }
+  if (currentView === 'payments') {
+    const methodNameById = new Map(data.PaymentMethods.map((record) => [record.method_id, record['名称・識別名']]));
+    appendTable(el.dashboardResults, 'PaymentMethods', ['決済手段', '種類', '保有状態', '通常還元率', '確認状況'], data.PaymentMethods, (record) => [
+      record['名称・識別名'], record['種類'], record['保有状態'], record['通常還元率（%）'], record['確認状況'],
+    ]);
+    appendTable(el.dashboardResults, 'ChargeRoutes', ['経路', '状態', '還元率', '還元確認', '最終確認日'], data.ChargeRoutes, (record) => [
+      `${methodNameById.get(record['起点ID']) || '起点不明'} → ${methodNameById.get(record['終点ID']) || '終点不明'}`,
+      record['経路状態'], record['還元率（%）'], record['還元確認状態'], record['最終確認日'],
+    ]);
+  }
+}
 
-  const campaignNameById = new Map(campaigns.map((record) => [record.campaign_id, record['キャンペーン名']]));
-  const methodNameById = new Map(data.PaymentMethods.map((record) => [record.method_id, record['名称・識別名']]));
-  appendTable(el.dashboardResults, 'Campaigns', ['キャンペーン', '状態', 'エントリー', '利用期限', '目標額', '確認済対象額', '残り必要額', '残り還元枠', '次のアクション', 'AI連携'], campaigns, (record) => [
-    record['キャンペーン名'] || '名称未入力', record['攻略状態'], record['エントリー'], record['利用期限'], record['目標利用額（円）'], record['確認済対象額（円）'], record['残り必要額（自動）'], record['残り還元枠（自動）'], record['次のアクション'],
-  ]);
-  appendTable(el.dashboardResults, 'Rewards', ['キャンペーン', '付与先', '単位', '見込額', '見込区分', '受領額', '受領日', '未受領差額', '照合状態'], rewards, (record) => [
-    campaignNameById.get(record.campaign_id) || '参照先未確認', record['付与先'], record['単位'], record['見込額'], record['見込区分'], record['受領額'], record['受領日'], record['未受領差額（自動）'], record['照合状態（自動）'],
-  ]);
-  appendTable(el.dashboardResults, 'PaymentMethods', ['決済手段', '種類', '保有状態', '通常還元率', '確認状況'], data.PaymentMethods, (record) => [
-    record['名称・識別名'], record['種類'], record['保有状態'], record['通常還元率（%）'], record['確認状況'],
-  ]);
-  appendTable(el.dashboardResults, 'ChargeRoutes', ['経路', '状態', '還元率', '還元確認', '最終確認日'], data.ChargeRoutes, (record) => [
-    `${methodNameById.get(record['起点ID']) || '起点不明'} → ${methodNameById.get(record['終点ID']) || '終点不明'}`,
-    record['経路状態'], record['還元率（%）'], record['還元確認状態'], record['最終確認日'],
-  ]);
-  appendTable(el.dashboardResults, 'SourceState', ['情報源', '参照範囲', '確認済み項目', '最終確認日', '更新方針'], data.SourceState, (record) => [
+function renderSettingsData(data) {
+  el.settingsDataResults.replaceChildren();
+  appendTable(el.settingsDataResults, 'SourceState', ['情報源', '参照範囲', '確認済み項目', '最終確認日', '更新方針'], data.SourceState, (record) => [
     record['情報源'], record['参照範囲'], record['確認済み項目'], record['最終確認日'], record['更新・利用方針'],
   ]);
-
-  const planned = document.createElement('p');
-  planned.className = 'schema-note';
-  planned.textContent = 'Tasks / Conditions / Transactions は元ブックに未作成です。ここでは空モデルとして記録し、正本には変更を加えていません。';
-  el.dashboardResults.append(planned);
 }
 
 async function loadDashboard() {
@@ -352,13 +558,15 @@ async function loadDashboard() {
   if (id !== verifiedSpreadsheetId) return setDashboardStatus('Spreadsheet IDが変わりました。再度スキーマ照合してください。', 'error');
   el.dashboardButton.disabled = true;
   el.dashboardResults.replaceChildren();
-  setDashboardStatus('既存5タブのデータ行をブラウザ内へ読み込んでいます…');
+  setDashboardStatus('既存タブと、存在する場合はTasksのデータ行をブラウザ内へ読み込んでいます…');
   try {
     const data = await readWorkbookData({ spreadsheetId: id, token: accessToken, validation: latestValidation });
     latestData = data;
-    renderDashboard(data);
-    const campaignFound = !pendingCampaignId || focusCampaign(pendingCampaignId);
-    setDashboardStatus(campaignFound ? '読込完了。データはメモリ内のみで、スプレッドシートへ変更はありません。' : '読込完了。リンク先のキャンペーンはブック内にありません。', campaignFound ? 'success' : 'error');
+    renderSettingsData(data);
+    el.navigation.hidden = false;
+    showView('home');
+    finishPendingLink();
+    setDashboardStatus('読込完了。データはメモリ内のみで、スプレッドシートへ変更はありません。', 'success');
     return true;
   } catch (error) {
     if (error.status === 401) clearToken();
@@ -420,11 +628,28 @@ function init() {
   });
   el.schemaButton.addEventListener('click', validateSchema);
   el.dashboardButton.addEventListener('click', loadDashboard);
+  el.navigation.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-view]');
+    if (button) showView(button.dataset.view);
+  });
   el.dashboardResults.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-action="campaign-prompt"]');
-    if (!button) return;
-    const id = button.closest('[data-campaign-id]')?.dataset.campaignId;
-    if (id) preparePrompt(id);
+    const promptButton = event.target.closest('[data-action="campaign-prompt"]');
+    if (promptButton) {
+      const id = promptButton.closest('[data-campaign-id]')?.dataset.campaignId;
+      if (id) preparePrompt(id);
+      return;
+    }
+    const taskPromptButton = event.target.closest('[data-action="task-prompt"]');
+    if (taskPromptButton) {
+      preparePrompt(taskPromptButton.dataset.campaignId);
+      return;
+    }
+    const taskButton = event.target.closest('[data-action="task-open"]');
+    if (taskButton) selectTask(taskButton.dataset.taskId);
+  });
+  el.taskDetails.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action="task-prompt"]');
+    if (button) preparePrompt(button.dataset.campaignId);
   });
   document.querySelector('#prompt-close').addEventListener('click', clearPrompt);
   async function copyPrompt(closeAfterCopy = false) {

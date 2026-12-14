@@ -65,6 +65,12 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn('id="prompt-share"', HTML)
         self.assertIn('id="prompt-return"', HTML)
         self.assertIn('id="prompt-copy-close"', HTML)
+        self.assertIn('data-view="schedule"', HTML)
+        self.assertIn('id="task-details"', HTML)
+        self.assertIn("TASKS_SCHEMA", SCHEMA)
+        self.assertIn("open-task", APP)
+        self.assertIn("open-home", APP)
+        self.assertIn("spreadsheets.readonly", APP)
 
     def test_static_page_does_not_load_backend(self):
         self.assertIn("type=\"module\" src=\"src/app.js\"", HTML)
