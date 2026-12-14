@@ -628,6 +628,22 @@ function init() {
   });
   el.schemaButton.addEventListener('click', validateSchema);
   el.dashboardButton.addEventListener('click', loadDashboard);
+  document.querySelector('#macrodroid-test-button').addEventListener('click', async () => {
+    const status = document.querySelector('#macrodroid-test-status');
+    status.dataset.tone = '';
+    status.textContent = 'ローカル起動URLへリクエストしています…';
+    try {
+      await fetch('http://127.0.0.1:8080/absan-test', {
+        method: 'GET',
+        mode: 'no-cors',
+      });
+      status.dataset.tone = 'success';
+      status.textContent = 'fetchは例外なく完了しました。no-corsのため起動成否は判定できません。MacroDroidの実行履歴を端末で確認してください。';
+    } catch (error) {
+      status.dataset.tone = 'error';
+      status.textContent = `fetchで例外が発生しました: ${error?.message || '詳細不明'}`;
+    }
+  });
   el.navigation.addEventListener('click', (event) => {
     const button = event.target.closest('[data-view]');
     if (button) showView(button.dataset.view);

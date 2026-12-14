@@ -65,6 +65,8 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn('id="prompt-share"', HTML)
         self.assertIn('id="prompt-return"', HTML)
         self.assertIn('id="prompt-copy-close"', HTML)
+        self.assertIn('id="macrodroid-test-button"', HTML)
+        self.assertIn('id="macrodroid-test-status"', HTML)
         self.assertIn('data-view="schedule"', HTML)
         self.assertIn('id="task-details"', HTML)
         self.assertIn("TASKS_SCHEMA", SCHEMA)
@@ -78,6 +80,9 @@ class SafetyChecks(unittest.TestCase):
         self.assertNotIn("innerHTML", HTML + APP + SCHEMA)
         self.assertIn("navigator.share", APP)
         self.assertIn("window.close()", APP)
+        self.assertIn("fetch('http://127.0.0.1:8080/absan-test'", APP)
+        self.assertIn("mode: 'no-cors'", APP)
+        self.assertIn('起動成否は判定できません', APP)
         self.assertIn("https://chatgpt.com/", APP)
 
 

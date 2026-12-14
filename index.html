@@ -24,6 +24,16 @@
         <p class="lead">あなたのGoogle Sheetsを外部の正データとして読み込みます。検証と表示はこのブラウザ内で行い、ブックには書き込みません。</p>
       </section>
 
+      <section class="macrodroid-test" aria-labelledby="macrodroid-title">
+        <div>
+          <p class="step">EXPERIMENT · DEVICE BRIDGE</p>
+          <h2 id="macrodroid-title">MacroDroid連携テスト</h2>
+          <p class="schema-explainer">HTTPSページからローカルの起動URLへfetchします。no-corsのため、応答だけではマクロの起動を確認できません。</p>
+        </div>
+        <button id="macrodroid-test-button" class="button button-dark" type="button">MacroDroidを試す</button>
+        <p id="macrodroid-test-status" class="status" role="status" aria-live="polite">実機で起動結果を確認してください。</p>
+      </section>
+
       <div id="settings-view">
       <section class="workspace" aria-labelledby="connect-title">
         <div class="section-heading">
