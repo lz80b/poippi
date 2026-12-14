@@ -21,7 +21,7 @@
 
 ## GitHub Pages公開時
 
-公開URLのorigin（例 `https://<account>.github.io`、プロジェクトページなら同じorigin）をOAuth ClientのAuthorized JavaScript originsへ追加する。ローカルの`config.js`をコミットせず、後のPagesワークフローでClient IDをGitHub Actions variableから `config.js` に生成する方式を使う。Client IDは秘密鍵ではないが、個人設定値として取り扱い、実Spreadsheet IDとトークンは公開しない。公開前にExternal audienceの検証・利用制限・同意画面表示をConsoleで確認する。
+公開URLは `https://lz80b.github.io/poippi/`。OAuth Web ClientのAuthorized JavaScript originsに `https://lz80b.github.io` を追加する（repo名を含むpathは入れない）。ローカルの`config.js`はコミットせず、Pages workflowはGitHub Actions repository variable `GOOGLE_CLIENT_ID` から公開Client IDを生成する。サイトは公開済みだが、このoriginでのGoogle認可は未確認。External audienceのテストユーザーと同意画面を確認する。
 
 ## プライバシー境界
 

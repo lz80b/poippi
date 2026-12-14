@@ -19,13 +19,13 @@
 3. GISアクセストークンをメモリだけで扱う要件とSheets読み取りは両立する。OAuth更新時にユーザー操作を求め、トークンを永続化しない。
 4. OAuthスコープはSheets read-onlyに限定する。Picker/Drive一覧は追加スコープを招くためMVPでは使わず、利用者がSpreadsheet IDを指定し、アプリが既知スキーマから読取範囲を導出する。Cloud Console設定と実機認可は利用者が完了。
 5. 当初資料の「ブラウザ状態が正本」という説明は今回のBYOD方針と矛盾するため、ポイ活のユーザー固有の正データについてはBYODを優先する。Google Sheetsを利用者の外部正本とし、MVP-1.1では読み取り専用で直接参照する。アプリ内状態は表示・一時処理に限り、正本へ同期したように見せない。将来のブラウザ内コピーは別の明示的なキャッシュ/オフライン仕様が決まるまで導入しない。
-6. GitHubリモート、Pages公開先、許可オリジン、OAuth Client ID、Cloudプロジェクトは未指定。ローカルPoC骨組みまで進め、実接続はCloud設定後、公開はリポジトリと利用者の最終確認後。
+6. GitHub公開先 `lz80b/poippi` とPages URLは確定し、mainへ公開済み。OAuth Clientの本番Authorized JavaScript origin `https://lz80b.github.io` はCloud Consoleで追加確認が必要。
 7. 追加するTasks / Conditions / Transactionsの単位、符号、ライフサイクル、関係が未確定。実シートと移行コピーの検証前に既存データ移行はしない。
 8. 実ブックの新規Link/Prompt操作を含む回帰確認は未実施。再確認時も本番ブックは読み取り専用とし、内容を記録せず構造/動作結果だけを確認する。
 
 ## フェーズと完了条件
 
-進捗: フェーズ1 (レビュー) と2 (AGENTS/計画) は完了。フェーズ3 (PoC) と4 (実ブックread-only接続/構造照合) は利用者が成功を確認済み。新UIのLink/Promptは合成データテスト済みで、実ブック回帰は未確認。フェーズ5は既存5タブのメモリ内ダッシュボードまで実装済み。Tasks / Conditions / Transactionsの論理設計と物理列・コピー移行検証は未完了。フェーズ6〜7はアプリ固有Protocolと起動Promptを実装済み。フェーズ8は合成データテスト・隔離Pagesビルド検査済みだが、GitHub remoteと初回commitがなく公開できない。
+進捗: フェーズ1〜4は完了し、利用者がread-only実ブック接続・スキーマ照合を確認済み。新UIのLink/Promptは合成データテスト済みで、実ブック回帰は未確認。フェーズ5は既存5タブのメモリ内ダッシュボードまで実装済み。Tasks / Conditions / Transactionsの物理列・コピー移行検証は未完了。フェーズ6〜7は実装済み。フェーズ8のNode/Python検査とGitHub Actions Pages workflowは成功し、`https://lz80b.github.io/poippi/`へ公開済み。残作業はOAuth Clientの公開originをCloud Consoleで確認すること。
 
 1. ハンドオフ・既存資料をレビューし、矛盾と未確認事項を記録する。完了: 本書のレビュー節と質問を更新。
 2. `AGENTS.md` と本計画を作成。完了: リポジトリでのセキュリティ・データ保護規則を明記。
@@ -34,7 +34,7 @@
 5. データモデル拡張とダッシュボード。既存5タブの読み取り専用表示は実装済み。Tasks / Conditions / Transactionsは論理モデル案まで。実ブックにない追加タブの作成・表示はコピー上で物理列を検証するまで保留。
 6. ABSA'n Link / Prompt。実装済み: Promptは対象Campaignと関連Rewardsの許可リスト項目だけを画面プレビューし、利用者操作後にコピーする。Linkはバージョンと画面移動actionだけを受け付け、hashを消してからデータを読み、対象表示前に利用者の確認を求める。操作案は自動適用しない。
 7. AI側起動プロンプト改訂。実装済み: BYODの出典、データ/指示境界、画面移動契約、計算境界、書き込み禁止を`docs/AI_START_PROMPT.md`へ記載。
-8. テストとGitHub Pages。テストとPages artifactの隔離ビルド確認は完了。公開未完了: 現在の作業ディレクトリにGit remoteも初回commitもない。公開先を特定できるリモートが必要。
+8. テストとGitHub Pages。Nodeテスト、Python安全性検査、GitHub Actions build/deployは成功。`https://lz80b.github.io/poippi/`で公開ページの表示を確認済み。OAuth認可は公開originをCloud Consoleへ追加後に確認する。
 
 ## BYOD運用ルール
 

@@ -150,14 +150,14 @@ OAuthのPersonal/External設定や審査要件は実装時点のGoogle Cloud公�
 
 1. MVP-1のリポジトリ/ファイル/スプレッドシートはどこか。現物をこの作業環境から安全に参照できるか。
 2. MVP-1の実タブ名、ヘッダー、データ例（匿名化済み）、式、ID、状態値は何か。
-3. GHPは既存コード名か、GitHub Pagesを意味するのか。既存URL/リポジトリはあるか。
+3. GHPはGitHub Pagesを指す。リポジトリは `lz80b/poippi`、公開URLは `https://lz80b.github.io/poippi/`。
 4. ABSA'nの基本原則とLink/Promptの方向性は基本アーキテクチャで確認済み。ポイ活固有形式は `docs/ABSA_PROTOCOL.md` で定義する。他アプリとのシリアライズ互換は未確認。
 5. BBPuHsの正式名称、意味、MVP-1における適用規則は何か。
 6. 既存MVP-1で案件、還元見込み、着金、決済ルート、手数料をどう表現しているか。Transactionsとの境界は何か。
 7. ポイント/通貨の単位、符号規則、保留・確定・取消・失効・交換のライフサイクルは何か。
 8. ブック選択にPickerを使うか、設定画面でIDを入力するか。Picker利用時の追加権限・API設定を公式仕様で確認する。
 9. 将来の家族利用で各人が別ブックを使うのか、共有ブック/複数プロフィールなのか。共有範囲とデータ所有者は誰か。
-10. Personal modeの正確なGoogle Cloud設定、テストユーザー、公開URL/許可オリジンは何か。
+10. Personal modeのGoogle Cloud認可とテストユーザー設定はローカルで確認済み。公開origin `https://lz80b.github.io` はAuthorized JavaScript originsへ追加後に実認可を確認する。
 
 ## 11. リポジトリ衛生
 

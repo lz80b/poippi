@@ -16,11 +16,11 @@ GitHub Pages向けの静的アプリ。Google SheetsをBYOD (Bring Your Own Data
 
 ## GitHub Pages
 
-- リポジトリの **Settings → Pages → Build and deployment** を **GitHub Actions** にする。
-- **Settings → Secrets and variables → Actions → Variables** に `GOOGLE_CLIENT_ID` を作る。値はOAuth Client ID (公開識別子) のみ。
+- リポジトリは [`lz80b/poippi`](https://github.com/lz80b/poippi)。**Settings → Pages → Build and deployment** は **GitHub Actions** に設定済み。
+- **Settings → Secrets and variables → Actions → Variables** の `GOOGLE_CLIENT_ID` を使ってPages成果物を生成する。OAuth Client IDは公開識別子で、workflow成功により設定済みであることを確認済み。
 - workflowは実行時に `/`, `/src` のアプリファイルだけを `_site` に生成し、Client IDを含む `config.js` を生成する。`docs/`やソース設定例は公開サイトへ含めない。
-- 公開URLのoriginをGoogle OAuth ClientのAuthorized JavaScript originsに追加する。Pagesのoriginはアカウントにより異なる。
-- このリポジトリにremote/commitはまだない。GitHubへpushする前に、追跡ファイルと差分に個人データがないことを確認する。
+- 公開URLは `https://lz80b.github.io/poippi/`。Google OAuth ClientのAuthorized JavaScript originsには `https://lz80b.github.io` を登録する。
+- 2026-12-14に初回公開済み。ローカルの`config.js`、Spreadsheet ID、シートの明細、OAuthトークンはリポジトリに含めない。
 
 ## Data safety
 
