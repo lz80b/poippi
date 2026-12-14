@@ -66,7 +66,7 @@ The extracted text reported by the retrieval tool included the host name `lz80b.
 
 This result shows that direct URL retrieval worked for these probe resources in this ChatGPT run. It does not establish that the actual M3 skill documents or references are retrieved successfully, and it does not resolve the earlier failure when following URLs discovered inside the index. Those are separate checks in `docs/M3_VALIDATION.md`.
 
-## Additional retrieval report (provider not specified)
+## Additional Claude retrieval report
 
 A subsequent user-provided report also states that all five exact URLs were fetched directly and each reported the identifier `PWFP-20261215-7C91E4A2`. The report explains that its fetch tool converts pages to Markdown and passes them through a small model, so its output is not always the raw response body.
 
@@ -78,4 +78,4 @@ A subsequent user-provided report also states that all five exact URLs were fetc
 | `test.html` | Retrieved; identifier present | Tool described the page title and code block; raw HTML unavailable |
 | `test/` | Retrieved; identifier present | Tool described the title and code block; raw body unavailable |
 
-The second report supports successful direct retrieval across the five URL forms. For TXT and HTML-derived output, it confirms only the converted representation described by that tool, not exact response bytes or raw markup. The provider and test date were not stated in the report. As above, this probe does not verify retrieval of the actual M3 skill files or nested-link traversal.
+The report supports successful direct retrieval across the five URL forms in Claude. For TXT and HTML-derived output, it confirms only the converted representation described by that tool, not exact response bytes or raw markup. The test date was not stated. As above, this probe does not verify retrieval of the actual M3 skill files or nested-link traversal.
