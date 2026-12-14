@@ -25,7 +25,7 @@
 
 ## プライバシー境界
 
-Spreadsheet IDは`localStorage`に保存する。OAuthトークンと絶対有効期限は初期OFFのオプトインを有効にした場合に限り、期限まで`localStorage`へ保存する。トークンはURL、ログ、Prompt、tracked fileへ入れない。期限切れ・Sheets API HTTP 401・明示解除・保持OFFでトークン情報を削除する。読取データはJavaScriptメモリ内で扱う。localStorageは同一オリジンJavaScriptから読めるため、トークン保持機能は個人利用実験に限る。家族展開・一般公開前にこのXSS/同一オリジンリスクと`spreadsheets.readonly`の権限範囲を再評価する。
+Spreadsheet IDは`localStorage`に保存する。OAuthトークンと絶対有効期限は初期OFFのオプトインを有効にした場合に限り、期限まで`localStorage`へ保存する。トークンはURL、ログ、Prompt、tracked fileへ入れない。期限切れ・Sheets API HTTP 401・明示解除・保持OFFでトークン情報を削除する。読取データはJavaScriptメモリ内で扱う。localStorageは同一オリジンJavaScriptから読めるため、トークン保持機能は個人利用実験に限る。`spreadsheets.readonly`は保存されたSpreadsheet IDだけに制限されるscopeではなく、認可したGoogleユーザーがアクセスできるSheetsを読み取れる権限である。家族展開・一般公開前にこの範囲とXSS/同一オリジンリスクを再評価する。
 
 ## ブラウザ間の認可状態とABSA'n Link
 
