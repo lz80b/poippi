@@ -65,3 +65,17 @@ Tested 2026-12-15. ChatGPT was instructed to request each exact URL independentl
 The extracted text reported by the retrieval tool included the host name `lz80b.github.io` after the probe text. This is a tool-extracted representation, not independently verified raw HTTP response bytes. The report did not expose status codes, trailing newlines, raw HTML markup, or cache behavior.
 
 This result shows that direct URL retrieval worked for these probe resources in this ChatGPT run. It does not establish that the actual M3 skill documents or references are retrieved successfully, and it does not resolve the earlier failure when following URLs discovered inside the index. Those are separate checks in `docs/M3_VALIDATION.md`.
+
+## Additional retrieval report (provider not specified)
+
+A subsequent user-provided report also states that all five exact URLs were fetched directly and each reported the identifier `PWFP-20261215-7C91E4A2`. The report explains that its fetch tool converts pages to Markdown and passes them through a small model, so its output is not always the raw response body.
+
+| URL path | Reported result | Body evidence |
+|---|---|---|
+| `test.md` | Retrieved; identifier present | Probe line quoted verbatim |
+| `SKILL.md` | Retrieved; identifier present | Probe line quoted verbatim |
+| `test.txt` | Retrieved; identifier present | Tool described a one-line page; not quoted as a verbatim body |
+| `test.html` | Retrieved; identifier present | Tool described the page title and code block; raw HTML unavailable |
+| `test/` | Retrieved; identifier present | Tool described the title and code block; raw body unavailable |
+
+The second report supports successful direct retrieval across the five URL forms. For TXT and HTML-derived output, it confirms only the converted representation described by that tool, not exact response bytes or raw markup. The provider and test date were not stated in the report. As above, this probe does not verify retrieval of the actual M3 skill files or nested-link traversal.
