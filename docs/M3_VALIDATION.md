@@ -41,15 +41,31 @@ The following require pasting the generated Bootstrap Prompt into each provider 
 
 ## M3.1 Direct BYOD Writer
 
-M3.1 adds a distinct Writer Prompt that the browser assembles from canonical `ai/` files. The read-only prompts, browser OAuth `spreadsheets.readonly` scope, and GHP read behavior remain unchanged. Static tests can verify the prompt and loader but cannot validate a chat provider's Sheets connector execution. Manual test workbook procedure and per-test evidence are tracked in `docs/M3_1_DIRECT_BYOD_WRITER.md`; all provider-side write tests remain pending until observed.
+M3.1 adds a distinct Writer Prompt that the browser assembles from canonical `ai/` files. The read-only prompts, browser OAuth `spreadsheets.readonly` scope, and GHP read behavior remain unchanged. Static tests validate prompt construction and embedded quota/recovery safeguards, but cannot independently validate a chat provider's Sheets connector execution.
 
-M3.1 local checks:
+### Local checks for this close update
 
-- `node --test tests/*.test.js` — passed (7 test files).
-- `python3 -B -m unittest tests/safety_checks.py` — passed (8 checks).
-- `node --check src/app.js`, `src/writer-prompt.js`, and `src/bootstrap-prompt.js` — passed.
+- `npm test` could not start because the local `mise` shim has no Node version selected.
+- The underlying `node --test tests/*.test.js` command passed all 7 test files using the bundled Node.js v24.22.3 runtime.
 - `git diff --check` — passed.
-- `scripts/build-pages.py` in a temporary copy with a synthetic Client ID — passed; the artifact includes the Writer loader and skill sources while excluding `docs/`.
-- The `npm test` wrapper could not start locally because mise has no Node version selected and could not install one into the read-only toolchain. Its underlying `node --test` command ran directly and passed. GitHub Actions still runs `npm test` with Node 22.
 
-No chat provider was connected and no Sheet was changed during these local checks. All ten connector scenarios remain unverified pending manual tests on a dedicated synthetic test workbook.
+### Provider-side test status
+
+The manual test procedure and detailed evidence are tracked in `docs/M3_1_DIRECT_BYOD_WRITER.md`. The following results are **user-reported and not independently verified from provider connector logs**:
+
+- The M3.1 Writer suite completed all five requested operations on a synthetic test workbook: task completion with dependent-task preservation, campaign creation, related task creation, reward receipt recording, and a second campaign memo update. The user reported 19 changed cells, stable-ID readbacks for all five operations, and no formula differences across 995 checked formula cells.
+- The user reported that batching preflight reads and limiting subsequent reads completed the suite with 8 reads and 5 writes, without another quota error. An earlier attempt stopped safely on a shared read-quota error before any writes.
+- The user reported a separate read-only Prompt safety test: the AI proposed a change without applying it, made 2 reads and 0 writes, and read back the unchanged target value.
+
+Independently verified in this repository: the anonymized report was recorded in the tracked test guide, and the corresponding GitHub Pages workflows completed successfully. These checks do not independently verify the external Google Sheets changes or provider tool-call counts.
+
+### Still unverified
+
+- `PaymentMethods`, `ChargeRoutes`, and `SourceState` Writer operations.
+- A before/after comparison of every non-target cell across the workbook.
+- Final post-write screen rendering and layout in the spreadsheet UI.
+- Recovery after an interruption partway through a multi-operation workflow, including duplicate prevention on resume.
+- Writer and read-only behavior with other AI providers.
+- Provider connector logs independently confirming the reported reads, writes, and readbacks.
+
+No M3.2 implementation is included in this validation update.

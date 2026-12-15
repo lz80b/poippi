@@ -29,6 +29,10 @@ test('Writer Prompt embeds every canonical skill, required reference, schema, an
   assert.match(prompt, /明示的な更新依頼/);
   assert.match(prompt, /SpreadsheetのIDが上記参照先と一致/);
   assert.match(prompt, /読み戻し/);
+  assert.match(prompt, /一括読み取り/);
+  assert.match(prompt, /同一操作の中では取得済みの最新データを再利用/);
+  assert.match(prompt, /読み取りクォータ／レート制限エラー.*直ちに停止/s);
+  assert.match(prompt, /部分成功後に処理を再開.*二重登録・二重加算/s);
   assert.match(prompt, /ブラウザアプリは`spreadsheets\.readonly`/);
   assert.match(prompt, /対話を固定せず/);
   assert.match(prompt, /"campaign_id": "cp-01"/);
