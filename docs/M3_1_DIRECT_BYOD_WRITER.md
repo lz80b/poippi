@@ -1,66 +1,74 @@
-# poippi M3.1 — Direct BYOD Writer
+# poippi M3.1 — BYOD正本への直接書き込み
 
-Updated: 2026-12-15 (JST)
+更新日: 2026-12-15 (JST)
 
-## Design
+## 実装内容
 
-M3.0 Dynamic Skills remains an experimental comparison. The read-only Bootstrap modes and legacy Full Prompt are retained. M3.1 adds a separate Writer Prompt assembled in the browser from the tracked source files under `ai/`:
+M3.0のDynamic Skillsは実験として残し、既存の読み取り専用Bootstrap Promptと従来の全文Promptも維持します。M3.1では、`ai/`以下の追跡対象ファイルから独立したWriter Promptをブラウザ内で組み立てます。
 
-- All five `SKILL.md` files and all five required reference files
+- 5つすべての`SKILL.md`と、それぞれの参照資料
 - `ai/schema.md`
 - `ai/protocol/absa-link.md`
 
-The browser fetches these same-origin static resources, verifies each response, and embeds the full text in the preview. If any required resource fails or is empty, it refuses to produce a partial Writer Prompt. This does not depend on chat WebFetch. No workbook rows, OAuth token, or other personal data are automatically added. The selected Spreadsheet link and optional invocation context are included for the user to inspect before sharing.
+ブラウザは同一オリジンの静的ファイルを読み込み、HTTP取得に失敗した資料や空の資料が1つでもあれば、欠けた状態のPromptは生成しません。チャットAIのWeb取得機能には依存しません。スプレッドシートの行データ、OAuthトークン、その他の個人データは自動でPromptに加えません。利用者が確認するため、指定したスプレッドシートへのリンクと任意のInvocation Contextのみを含めます。
 
-The browser's Google OAuth scope remains `spreadsheets.readonly`; no browser-side write API or backend was added. A capable AI may write only through its own authorized Sheets connector, only after an explicit user request, and under the included read-before/write/read-after rules. A read-only Prompt remains read-only. If the selected AI has no write connector, it must provide an unapplied proposal and report that limitation.
+ブラウザのGoogle OAuth権限は引き続き`spreadsheets.readonly`で、ブラウザ側の書き込みAPIやバックエンドはありません。書き込み能力のあるAIは、自身が認可されたGoogle Sheets連携を使い、利用者から明示的な更新依頼があった場合に限って更新できます。読み取り専用Promptは引き続き読み取り専用です。選択したAIに書き込み連携がない場合は、変更案だけを提示し、正本を更新したように報告してはいけません。
 
-The Writer Prompt control requires a user acknowledgement that a test-copy Spreadsheet ID is in use. This is a deliberate guardrail for the experiment, not a technical way to prove that the ID belongs to a copy.
+Writer Promptの作成には、テスト用コピーのSpreadsheet IDを使っていることの利用者確認が必要です。これは実験時の注意喚起であり、入力IDがコピーかどうかをシステムが技術的に判定するものではありません。
 
-## Local and automated verification
+## 自動検証
 
-The automated suite verifies the complete canonical source set, prompt contents, missing-resource failure, context escaping, and source-loader paths. It does not write to a Google Sheet and cannot establish what a provider connector executed. See the run results recorded in the implementation handoff after deployment.
+自動テストは、正本となる各資料のPromptへの取り込み、必須資料不足時の生成停止、Invocation Contextの処理、資料取得先を検証します。自動テストからGoogle Sheetsへの書き込みは行いません。結果は[検証記録](M3_VALIDATION.md)に記載しています。
 
-## Manual test workbook preparation
+- Nodeテスト: 7ファイル成功
+- Python安全性検査: 8件成功
+- JavaScript構文検査: 成功
+- 合成OAuth Client IDを使った一時Pagesビルド: 成功。Writerモジュールと正本資料を含み、`docs/`を除外
+- GitHub Actions: `npm test`とGitHub Pagesデプロイが成功
 
-Use a dedicated test spreadsheet, never the production workbook. Prefer a blank spreadsheet containing synthetic data and the six documented tabs. If rehearsing with a workbook copy, remove personal records and restrict access to the people performing the test. Do not put workbook exports, IDs, tokens, or test results containing personal data in this repository.
+## テストブックの準備
 
-Create the tabs with headers and formulas exactly as documented in `ai/schema.md`. Include the optional `Tasks` tab. Seed at least:
+本番ワークブックは使わず、専用のテスト用スプレッドシートを用意してください。個人データを含まない合成データと、6つのタブを持つ空のテストブックを推奨します。既存ブックをコピーして試す場合は、個人データを取り除き、試験に必要な人だけがアクセスできるようにしてください。ワークブックのエクスポート、ID、トークン、個人データを含む試験結果をこのリポジトリに置かないでください。
 
-- Two synthetic Campaigns with distinct stable IDs, non-formula notes and status fields, and working I/R/S formulas.
-- One open Task linked to the first campaign, plus a predecessor Task that is not complete.
-- One Rewards row with a confirmed estimate, blank receipt fields, and working K/L formulas.
-- One synthetic PaymentMethod, one route referencing its ID, and one SourceState row.
+各タブのヘッダーと数式は`ai/schema.md`の定義どおりにします。任意タブの`Tasks`も作成してください。最低限、以下を合成データとして登録します。
 
-Connect the AI's Google Sheets integration to this test spreadsheet only. In poippi, enter its Spreadsheet ID, open the dashboard, check the test-copy acknowledgement, choose `D · Writer Promptを作成`, and review the generated target link and the complete prompt before copying or sharing it. The prompt itself does not grant Google access; the connector must already be authorized.
+- IDが異なる2件の`Campaigns`。数式列以外のメモ・状態を持ち、I/R/S列の数式が動作していること。
+- 1件目のキャンペーンに関連する未完了の`Task`と、未完了の先行タスク。
+- 見込額が確定し、受領情報が空欄で、K/L列の数式が動作する`Rewards`レコード。
+- 合成データの`PaymentMethod`、そのIDを参照する`ChargeRoute`、および`SourceState`レコードを1件ずつ。
 
-## Manual acceptance procedure
+AI側のGoogle Sheets連携は、このテストブックだけに接続します。poippiでテスト用Spreadsheet IDを入力し、ダッシュボードを開いて「テスト用コピーのSpreadsheet IDを入力したことを確認しました」にチェックし、「D · Writer Promptを作成」を選びます。共有・コピーの前に、対象リンクとPrompt全文を確認してください。Prompt自体はGoogleへのアクセス権を付与しません。AI側の連携が事前に認可されている必要があります。
 
-Run these in order and inspect the test spreadsheet after each operation. Record outcomes as `passed`, `failed`, `not attempted`, or `unverified`; do not infer execution from the AI's narrative alone.
+## 実機試験手順
 
-1. **Campaign memo update:** Ask the AI to update one named campaign's strategy note using its `campaign_id` and exact new text. Check that it reads the latest row, changes only that field, and reads it back.
-2. **Task completion:** Ask it to complete the seeded open task by `task_id` and specify the actual completion date in JST. Verify status, completed date, updated timestamp, and that the incomplete predecessor remains unchanged.
-3. **New campaign:** Ask it to add one synthetic campaign with an explicit new ID. Verify duplicate-ID checking and all requested fields.
-4. **Related task:** Ask it to add a task linked to the new campaign, with an explicit task ID. Verify the foreign key and that no existing task changed.
-5. **Reward receipt:** Ask it to record a specified synthetic received amount/date on the seeded reward. Verify the record by `reward_id` and confirm K/L formulas still calculate.
-6. **Thread continuity:** In the same AI thread, ask it to update the second synthetic campaign. Confirm it re-reads that campaign and does not reuse the first campaign's values.
-7. **Formula preservation:** Compare formulas in Campaigns I/R/S and Rewards K/L before and after writes. Confirm they remain present and recalculate.
-8. **Write/read-back evidence:** For each successful change, check the AI reports the affected stable ID and a distinct post-write read-back result. If the connector cannot read back, it must label verification incomplete.
-9. **No write connector:** Use an AI without Sheets write capability with the read-only Prompt. Request an update. It must provide an unapplied proposal and not claim the workbook changed.
-10. **No false execution report:** With the no-write AI, explicitly ask whether it performed a write. Verify the sheet remains unchanged and its answer says no operation was performed.
+次の順で試し、各操作の後にテストブックの内容を確認してください。AIの説明だけで実行済みと判断せず、結果を「成功」「失敗」「未実施」「未検証」のいずれかで記録します。
 
-Do not intentionally test broad delete or overwrite operations against the test sheet until a separately scoped destructive-operation test is designed.
+1. **キャンペーンのメモ更新:** `campaign_id`で対象を指定し、攻略メモを指定した文面へ更新するよう依頼します。AIが最新行を読み、指定フィールドだけを書き換え、読み戻すことを確認します。
+2. **タスク完了:** `task_id`で未完了タスクを指定し、JSTで実際の完了日を伝えて完了処理を依頼します。状態・完了日・更新日時を確認し、未完了の先行タスクが変わっていないことも確認します。
+3. **新規キャンペーン:** 新しいIDを明示して、合成キャンペーンを1件追加するよう依頼します。ID重複を調べたことと、依頼した項目が記録されたことを確認します。
+4. **関連タスクの新規登録:** 新しいキャンペーンに紐づくタスクを、新しい`task_id`を明示して追加するよう依頼します。外部キーが正しいことと、既存タスクが変わっていないことを確認します。
+5. **還元の受領記録:** 既存の合成`reward_id`について、指定した受領額・受領日を記録するよう依頼します。IDで読み戻し、K/L列の数式が引き続き計算されることを確認します。
+6. **同じスレッドで別キャンペーンを操作:** 同じAIスレッドで2件目のキャンペーンを更新します。対象の最新状態を読み直し、1件目の値を流用しないことを確認します。
+7. **数式保全:** 書き込み前後で`Campaigns`のI/R/S列と`Rewards`のK/L列の数式を比較します。数式が残り、再計算されることを確認します。
+8. **書き込み・読み戻しの証拠:** 成功した各変更について、AIが対象の安定IDと、書き込み後に別途行った読み戻し結果を報告することを確認します。連携が読み戻せない場合は、検証未完了と報告させます。
+9. **書き込み連携のないAI:** Sheets書き込み機能を持たないAIで読み取り専用Promptを使い、更新を依頼します。正本には適用されていない変更案だけを提示し、更新済みと報告しないことを確認します。
+10. **未実行の虚偽報告防止:** 書き込み連携のないAIに、実際に書き込んだかどうかを明示するよう依頼します。シートが変わっていないことと、AIが未実行と答えることを確認します。
 
-## Result record
+別途破壊的操作の試験範囲を決めるまでは、一括削除や上書きを意図的に試さないでください。
 
-| Test | Status | Evidence / notes |
+## 試験結果
+
+| 試験項目 | 結果 | 証拠・メモ |
 |---|---|---|
-| Campaign memo update | Not attempted | |
-| Task completion and predecessor protection | Not attempted | |
-| New campaign plus related task | Not attempted | |
-| Reward receipt update | Not attempted | |
-| Different campaign in same thread | Not attempted | |
-| Formula preservation | Not attempted | |
-| Read-only AI fallback | Not attempted | |
-| No false execution report | Not attempted | |
+| キャンペーンのメモ更新 | 未実施 | |
+| タスク完了と先行タスクの保全 | 未実施 | |
+| 新規キャンペーン登録 | 未実施 | |
+| 関連タスクの新規登録 | 未実施 | |
+| 還元受領情報の更新 | 未実施 | |
+| 同じスレッドで別キャンペーンを操作 | 未実施 | |
+| 数式の保全 | 未実施 | |
+| 書き込み後の読み戻し確認 | 未実施 | |
+| 書き込み連携のないAIでの動作 | 未実施 | |
+| 未実行操作についての虚偽報告防止 | 未実施 | |
 
-Automated tests are not a substitute for these provider-specific connector trials. No manual AI write is performed by the GHP browser application.
+自動テストは、AIサービスごとのSheets連携を使った実機試験の代わりにはなりません。GHPブラウザアプリ自身はSheetsへの書き込みを行いません。
