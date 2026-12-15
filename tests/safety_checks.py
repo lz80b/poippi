@@ -70,6 +70,9 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn('id="bootstrap-prompt-button"', HTML)
         self.assertIn('id="direct-prompt-button"', HTML)
         self.assertIn('id="full-prompt-button"', HTML)
+        self.assertIn('id="writer-prompt-button"', HTML)
+        self.assertIn('id="writer-test-copy-confirm"', HTML)
+        self.assertIn('id="writer-prompt-status"', HTML)
         self.assertIn('id="prompt-campaign-select"', HTML)
         self.assertIn('id="macrodroid-test-button"', HTML)
         self.assertIn('id="macrodroid-test-status"', HTML)
@@ -97,6 +100,8 @@ class SafetyChecks(unittest.TestCase):
         self.assertIn("window.open('http://127.0.0.1:8080/absan-test')", APP)
         self.assertIn("https://chatgpt.com/", APP)
         self.assertIn("buildBootstrapPrompt", APP)
+        self.assertIn("buildWriterPrompt", APP)
+        self.assertIn("loadWriterSources", APP)
 
 
 if __name__ == "__main__":

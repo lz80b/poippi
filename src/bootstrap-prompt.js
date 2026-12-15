@@ -1,5 +1,5 @@
 export const APP_IDENTIFIER = 'poippi';
-export const APP_VERSION = 'M3.0 Dynamic Agent Skills PoC';
+export const APP_VERSION = 'M3.1 Direct BYOD Writer (M3.0 experiments retained)';
 export const SKILLS_INDEX_URL = 'https://lz80b.github.io/poippi/ai/index.md';
 
 export const SKILL_RESOURCES = [

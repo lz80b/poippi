@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, '..');
 
 test('Bootstrap Prompt supports CP-free home invocation and a BYOD reference', () => {
   const prompt = buildBootstrapPrompt({ spreadsheetId: 'synthetic-sheet-id' });
-  assert.match(prompt, /poippi Bootstrap Prompt \(M3\.0 Dynamic Agent Skills PoC\)/);
+  assert.match(prompt, /poippi Bootstrap Prompt \(M3\.1 Direct BYOD Writer/);
   assert.ok(prompt.includes(SKILLS_INDEX_URL));
   assert.match(prompt, /https:\/\/docs\.google\.com\/spreadsheets\/d\/synthetic-sheet-id\/edit/);
   assert.match(prompt, /対話を特定キャンペーンに固定しない/);

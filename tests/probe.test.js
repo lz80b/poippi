@@ -22,7 +22,9 @@ test('all five GHP probe paths expose the same unique verification text', async 
 
 test('provider trial prompts list every URL but never include the verification string', async () => {
   const promptDoc = await readFile(resolve(root, 'docs/M3_WEB_FETCH_PROBE.md'), 'utf8');
-  assert.doesNotMatch(promptDoc, new RegExp(probeText));
+  const trialPrompts = [...promptDoc.matchAll(/## Trial prompt:[\s\S]*?```text\n([\s\S]*?)\n```/g)];
+  assert.equal(trialPrompts.length, 3);
+  for (const [, prompt] of trialPrompts) assert.doesNotMatch(prompt, new RegExp(probeText));
   for (const url of [
     'ai/probe/test.md', 'ai/probe/SKILL.md', 'ai/probe/test.txt', 'ai/probe/test.html', 'ai/probe/test/',
   ]) {

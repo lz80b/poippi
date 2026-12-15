@@ -1,5 +1,7 @@
 # ポイ活アシスタント起動プロンプト (ABSA'n Prompt v1)
 
+この文書と既存のA/B/C Promptは読み取り専用です。M3.1のWriter機能は別のWriter Promptとしてブラウザ内で生成します。Writer PromptでもGHPアプリとそのOAuthは読み取り専用のままで、書き込みは利用者の明示依頼とAI側の認可済みSheets連携に限ります。詳細は`docs/M3_1_DIRECT_BYOD_WRITER.md`。
+
 ## M3.0 Dynamic Skills PoC
 
 M3.0では、上記の全文埋め込み型指示を比較用に残しつつ、Bootstrap Promptも実験する。方式Bは索引URLのみ、方式Cは同じ索引に全スキル・共通スキーマ・ABSA'n LinkのURLを直接列挙する。役割・BYOD参照先・Invocation Context・安全規約・必要分だけ取得する指示は共通にし、URL提示方法のみを比べる。質問に必要な公開SKILL.mdとreferencesを取得し、失敗時は成功したふりをしない。Bootstrap Prompt本体は`src/bootstrap-prompt.js`、公開スキルは`ai/index.md`を正本とする。

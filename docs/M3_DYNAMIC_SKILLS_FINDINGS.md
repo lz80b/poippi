@@ -63,7 +63,7 @@ Proposed roadmap (implementation handoff to Codex separately):
 - M3.3: structured user-reviewable update proposals / fallback for AIs lacking direct writes.
 - M3.x: revisit dynamic loading and progressive disclosure if reliable acquisition, fidelity and execution evidence become achievable.
 
-This note is a design decision, not an implementation change or a claim that M3.1 is delivered.
+At the time this note was written, the roadmap items were proposals rather than delivered behavior. The later M3.1 Writer Prompt implementation is documented separately in `docs/M3_1_DIRECT_BYOD_WRITER.md`; provider-side connector execution remains a manual validation task.
 
 ## 6. Implications for ABSA'n
 

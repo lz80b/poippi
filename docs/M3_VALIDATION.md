@@ -33,8 +33,23 @@ The following require pasting the generated Bootstrap Prompt into each provider 
 | Reuses retrieved skills in the same thread | Pending | Pending | Pending |
 | Reports unavailable skill/BYOD access without pretending | Pending | Pending | Pending |
 
-## Known boundaries
+## M3.0 known boundaries
 
 - This PoC creates a Bootstrap Prompt and publishes markdown skill files. It does not implement local skill installation, a generic loader, cache management, or any Sheets write capability.
 - The BYOD URL is a reference only. The user's chosen AI still needs an authorized Sheets connector or user-provided data; this app does not send workbook rows to AI automatically.
 - Agent Skills is a partial structural adoption (SKILL.md, YAML frontmatter, references), not full spec compliance.
+
+## M3.1 Direct BYOD Writer
+
+M3.1 adds a distinct Writer Prompt that the browser assembles from canonical `ai/` files. The read-only prompts, browser OAuth `spreadsheets.readonly` scope, and GHP read behavior remain unchanged. Static tests can verify the prompt and loader but cannot validate a chat provider's Sheets connector execution. Manual test workbook procedure and per-test evidence are tracked in `docs/M3_1_DIRECT_BYOD_WRITER.md`; all provider-side write tests remain pending until observed.
+
+M3.1 local checks:
+
+- `node --test tests/*.test.js` — passed (7 test files).
+- `python3 -B -m unittest tests/safety_checks.py` — passed (8 checks).
+- `node --check src/app.js`, `src/writer-prompt.js`, and `src/bootstrap-prompt.js` — passed.
+- `git diff --check` — passed.
+- `scripts/build-pages.py` in a temporary copy with a synthetic Client ID — passed; the artifact includes the Writer loader and skill sources while excluding `docs/`.
+- The `npm test` wrapper could not start locally because mise has no Node version selected and could not install one into the read-only toolchain. Its underlying `node --test` command ran directly and passed. GitHub Actions still runs `npm test` with Node 22.
+
+No chat provider was connected and no Sheet was changed during these local checks. All ten connector scenarios remain unverified pending manual tests on a dedicated synthetic test workbook.

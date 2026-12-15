@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <title>ポイ活 | M3.0</title>
+    <title>ポイ活 | M3.1</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -13,7 +13,7 @@
   </head>
   <body>
     <header class="topbar">
-      <a class="wordmark" href="./" aria-label="ポイ活ホーム"><span class="mark">P</span> POI KATSU <span class="build">M3.0 / LAB</span></a>
+      <a class="wordmark" href="./" aria-label="ポイ活ホーム"><span class="mark">P</span> POI KATSU <span class="build">M3.1 / LAB</span></a>
       <span class="architecture">STATIC APP <i></i> READ ONLY</span>
     </header>
 
@@ -21,7 +21,7 @@
       <section class="intro">
         <p class="eyebrow">FIELD TEST 01 <span>·</span> GOOGLE SHEETS</p>
         <h1>正本はそのまま、<em>攻略を見渡す。</em></h1>
-        <p class="lead">あなたのGoogle Sheetsを外部の正データとして読み込みます。検証と表示はこのブラウザ内で行い、ブックには書き込みません。</p>
+        <p class="lead">あなたのGoogle Sheetsを外部の正データとして読み込みます。ブラウザアプリは読み取り専用です。Writer Promptは対応するチャットAIの連携機能で更新するための指示文です。</p>
       </section>
 
       <section class="macrodroid-test" aria-labelledby="macrodroid-title">
@@ -104,7 +104,7 @@
           <div class="section-heading">
             <div><p class="step">04 / ABSA'N PROMPT</p><h3 id="prompt-workbench-title">AI起動文面</h3></div>
           </div>
-          <p class="dashboard-explainer">Promptの渡し方を比較します。Aは従来の全文方式、Bはスキル索引URLのみ、Cは同じ索引に加えて各スキルの完全URLを直接列挙する方式です。</p>
+          <p class="dashboard-explainer">読み取り専用Promptと、チャットAIのSheets連携機能を使うWriter Promptを分けています。A〜CはM3.0動的スキル実験の読み取り専用比較として残しています。</p>
           <label for="prompt-campaign-select">Invocation Context <span>任意。未選択なら特定キャンペーンに限定しません。</span></label>
           <select id="prompt-campaign-select" aria-label="任意の開始キャンペーン">
             <option value="">指定しない（ホームから開始）</option>
@@ -113,7 +113,14 @@
             <button id="full-prompt-button" class="button button-light" type="button" disabled>A · 全文Prompt</button>
             <button id="bootstrap-prompt-button" class="button button-light" type="button">B · 索引URLのみ</button>
             <button id="direct-prompt-button" class="button button-accent" type="button">C · スキルURLを直接列挙</button>
+            <button id="writer-prompt-button" class="button button-dark" type="button">D · Writer Promptを作成</button>
           </div>
+          <label class="writer-test-confirm" for="writer-test-copy-confirm">
+            <input id="writer-test-copy-confirm" type="checkbox" />
+            <span>テスト用コピーのSpreadsheet IDを入力したことを確認しました</span>
+          </label>
+          <p class="experiment-label">Writer PromptはAI連携経由で正本へ変更を加える指示を含みます。実機試験では本番ブックを使わず、コピーを指定してください。ブラウザアプリのOAuthは引き続き読み取り専用です。</p>
+          <p id="writer-prompt-status" class="status" role="status" aria-live="polite">テスト用コピーを確認すると作成できます。</p>
         </section>
         <section id="task-details" class="task-details" aria-live="polite" hidden></section>
         <section id="prompt-panel" class="absa-panel" aria-labelledby="prompt-title" hidden>
@@ -133,7 +140,7 @@
           <p class="schema-note">BはChatGPT公式のWeb URLを開きます。本文や会話IDはURLに含めず、元の会話・入力欄へ引き渡しません。</p>
           <p id="prompt-status" class="status" role="status" aria-live="polite"></p>
         </section>
-        <p class="schema-note">データはこのタブを閉じるか認可を解除すると破棄されます。タスク状態や予定を含むGoogle Sheetsへの書込は行いません。</p>
+        <p class="schema-note">読み込んだデータはこのタブを閉じるか認可を解除すると破棄されます。ブラウザアプリ自体はGoogle Sheetsへ書き込みません。</p>
       </section>
 
 

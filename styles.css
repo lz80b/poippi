@@ -110,6 +110,9 @@ footer { display: flex; justify-content: space-between; padding: 25px 2px 40px; 
 .prompt-workbench label { display: block; margin: 18px 0 7px; }
 .prompt-launch-actions { display: flex; gap: 9px; margin-top: 12px; }
 .prompt-launch-actions .button { min-height: 42px; }
+.writer-test-confirm { display: flex; align-items: flex-start; gap: 9px; margin-top: 16px; color: #556149; font-size: 11px; }
+.writer-test-confirm input { flex: 0 0 17px; width: 17px; height: 17px; margin: 1px 0 0; accent-color: #60783b; }
+.writer-test-confirm span { margin: 0; color: inherit; font-size: inherit; }
 .macrodroid-test { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 10px 24px; margin: 22px 0; padding: 19px 22px; border: 1px solid #cfd7c6; border-left: 4px solid #879967; border-radius: 8px; background: linear-gradient(115deg, #f3f5eb, #fbfaf4); }
 .macrodroid-test h2 { margin: 4px 0 0; font-size: 16px; }
 .macrodroid-test .step { margin: 0; color: #6e7d54; }

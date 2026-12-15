@@ -1,6 +1,7 @@
 import { readWorkbookData, validateWorkbookSchema } from './schema-validator.js';
 import { buildCampaignPrompt, parseAbsaLink } from './absa.js';
 import { buildBootstrapPrompt } from './bootstrap-prompt.js';
+import { buildWriterPrompt, loadWriterSources } from './writer-prompt.js';
 import { analyzeTasks } from './tasks.js';
 import {
   loadAccessToken,
@@ -47,6 +48,9 @@ const el = {
   campaignSelect: document.querySelector('#prompt-campaign-select'),
   bootstrapPromptButton: document.querySelector('#bootstrap-prompt-button'),
   fullPromptButton: document.querySelector('#full-prompt-button'),
+  writerPromptButton: document.querySelector('#writer-prompt-button'),
+  writerTestCopyConfirm: document.querySelector('#writer-test-copy-confirm'),
+  writerPromptStatus: document.querySelector('#writer-prompt-status'),
   rememberToken: document.querySelector('#remember-token'),
   spreadsheetId: document.querySelector('#spreadsheet-id'),
   status: document.querySelector('#status'),
@@ -128,6 +132,48 @@ function preparePrompt(campaignId) {
     'Full Prompt · Legacy',
     '比較用の従来方式です。選択キャンペーンに関連する還元とタスクの詳細を全文に含みます。',
   );
+}
+
+async function prepareWriterPrompt() {
+  if (!el.writerTestCopyConfirm.checked) {
+    el.writerPromptStatus.textContent = '実機試験ではテスト用コピーを指定したことを確認してください。';
+    el.writerPromptStatus.dataset.tone = 'error';
+    return;
+  }
+  const spreadsheetId = el.spreadsheetId.value.trim();
+  if (!spreadsheetId) {
+    el.writerPromptStatus.textContent = '先にテスト用コピーのSpreadsheet IDを入力してください。';
+    el.writerPromptStatus.dataset.tone = 'error';
+    return;
+  }
+  el.writerPromptButton.disabled = true;
+  el.writerPromptStatus.dataset.tone = '';
+  el.writerPromptStatus.textContent = '正本のスキル・参照資料をブラウザ内で組み立てています…';
+  try {
+    const sources = await loadWriterSources();
+    if (spreadsheetId !== el.spreadsheetId.value.trim() || !el.writerTestCopyConfirm.checked) {
+      throw new Error('対象Spreadsheet IDまたはテスト用コピーの確認状態が変わりました。内容を確認して再度作成してください。');
+    }
+    const invocationContext = spreadsheetId === verifiedSpreadsheetId ? selectedInvocationContext() : {};
+    const prompt = buildWriterPrompt({
+      spreadsheetId,
+      invocationContext,
+      sources,
+      appUrl: appUrl(),
+    });
+    showPrompt(
+      prompt,
+      'Writer Prompt · M3.1',
+      '既存のSKILL.md・必須参照資料・共通スキーマ・Link仕様を結合した文面です。書き込みはAI側のSheets連携に限り、利用者から明示依頼された場合だけ行います。',
+    );
+    el.writerPromptStatus.dataset.tone = 'success';
+    el.writerPromptStatus.textContent = '全必須資料を取得してWriter Promptを生成しました。共有またはコピー前に文面を確認してください。';
+  } catch (error) {
+    el.writerPromptStatus.dataset.tone = 'error';
+    el.writerPromptStatus.textContent = error instanceof Error ? error.message : 'Writer Promptの生成に失敗しました。';
+  } finally {
+    el.writerPromptButton.disabled = !el.writerTestCopyConfirm.checked || !el.spreadsheetId.value.trim();
+  }
 }
 
 function showView(view) {
@@ -633,6 +679,13 @@ async function loadDashboard() {
 function init() {
   el.spreadsheetId.value = loadSpreadsheetId();
   el.rememberToken.checked = loadTokenPersistenceEnabled();
+  el.writerPromptButton.disabled = true;
+  const updateWriterPromptAvailability = () => {
+    el.writerPromptButton.disabled = !el.writerTestCopyConfirm.checked || !el.spreadsheetId.value.trim();
+    if (!el.writerTestCopyConfirm.checked) el.writerPromptStatus.textContent = 'テスト用コピーを確認すると作成できます。';
+  };
+  el.writerTestCopyConfirm.addEventListener('change', updateWriterPromptAvailability);
+  el.spreadsheetId.addEventListener('input', updateWriterPromptAvailability);
   handleLinkHash();
   window.addEventListener('hashchange', handleLinkHash);
   const clientId = window.POI_KATSU_CONFIG?.googleClientId;
@@ -684,6 +737,7 @@ function init() {
   el.bootstrapPromptButton.addEventListener('click', prepareBootstrapPrompt);
   document.querySelector('#direct-prompt-button').addEventListener('click', () => prepareBootstrapPrompt('direct'));
   el.fullPromptButton.addEventListener('click', () => preparePrompt(el.campaignSelect.value));
+  el.writerPromptButton.addEventListener('click', prepareWriterPrompt);
   document.querySelector('#macrodroid-test-button').addEventListener('click', async () => {
     const status = document.querySelector('#macrodroid-test-status');
     status.dataset.tone = '';
